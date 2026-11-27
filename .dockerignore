@@ -1,0 +1,7 @@
+.git
+.cursor
+design
+target
+pgdata
+.env
+.env.*
