@@ -45,3 +45,26 @@ El esqueleto importa el BOM de Spring AI 2.0.2 y no declara `spring-ai-starter-m
 La dependencia de test es `com.tngtech.archunit:archunit-junit6` **1.5.1**. El plan nombraba `archunit-junit5`. Spring Boot 4.1.2 trae JUnit Jupiter 6.0.3, y ArchUnit 1.5.1 usa `archunit-junit6` para ese motor.
 
 Las reglas de `application`, `evaluation` y `api` llaman a `allowEmptyShould(true)`. ArchUnit 1.5 falla un `should()` que no encuentra clases, y esos paquetes todavía no existen. Los tests no entran en el análisis (`ImportOption.DoNotIncludeTests`): `ChunkTest` está en el paquete `domain` y usa JUnit.
+
+## 0.5 — Propiedades de Spring AI 2.0.2 (S2)
+
+Los nombres salen de `spring-configuration-metadata.json` de los jars 2.0.2, no del ejemplo anidado `options` de la sección 9.3. `spring.ai.chat.observations.log-prompt` y `log-completion` existen y quedan en `false`.
+
+| Uso | Propiedad |
+|---|---|
+| Activar el chat | `spring.ai.model.chat` |
+| Embeddings de Google | `spring.ai.model.embedding.text` = `google-genai` |
+| Embeddings de OpenAI y de Ollama | `spring.ai.model.embedding` (el starter no mira `.text`) |
+| Google | `spring.ai.google.genai.api-key`, `chat.model`, `chat.temperature`, `embedding.text.model`, `embedding.text.dimensions` |
+| Anthropic | `spring.ai.anthropic.api-key`, `chat.model`. No se escribe temperatura: la propiedad existe y el starter la ignora |
+| OpenAI, embeddings | `spring.ai.openai.embedding.model`, `spring.ai.openai.embedding.dimensions` |
+| Ollama | `spring.ai.ollama.base-url`, `chat.model`, `embedding.model` |
+
+`spring.ai.openai.embedding.options.*` y `spring.ai.ollama.embedding.options.model` también están en los metadatos. No se usan. El archivo común pone `spring.ai.model.embedding` y `spring.ai.model.embedding.text` en `none`; si la segunda queda sola, OpenAI y Ollama se autoconfiguran igual (`matchIfMissing = true`).
+
+`spring.ai.google.genai.embedding.text.task-type` está en los metadatos y no se configura. S3 sigue abierto para la fase 1.6, igual que la sonda de dimensión contra `embedding_profiles`. Un `judge-model` vacío no marca autoevaluación: eso es el informe de la fase 3.
+
+## 0.5 — El chequeo no entra por el fichero `.imports`
+
+La interfaz que Spring Boot 4.1.2 invoca es `org.springframework.boot.EnvironmentPostProcessor`, no `org.springframework.boot.env.EnvironmentPostProcessor`. El `spring-boot-maven-plugin` deja `META-INF/spring/*.imports` en la raíz del jar ejecutable, fuera de `BOOT-INF/classes`, y el lanzador no lo lee. `CoworkRagApplication` registra `RagEnvironmentCheck` como `ApplicationListener`. El fallo ocurre en `prepareEnvironment`, antes de Flyway y antes de la línea que anuncia el perfil activo.
+
