@@ -31,3 +31,11 @@ Los 13 informes de `eval/results/` se copian a `eval/baseline-python/` con el mi
 ## 0.2 — Versiones fijadas
 
 Spring Boot **4.1.2** y Spring AI **2.0.2**. Están en Maven Central y son las que ya usa `cowork-ia`. El 19 nov 2026 Central también publica Spring Boot 4.2.0 y Spring AI 2.0.3 / 2.1.0. Esta PoC no sube de versión hasta leer las notas de actualización y anotarlo aquí.
+
+## 0.3 — springdoc 3.2.0
+
+`springdoc-openapi-starter-webmvc-ui` queda en **3.2.0**. Esa versión declara Spring Boot 4.1.2. La 3.2.1 (21 nov 2026) declara Spring Boot 4.2.0, así que no entra.
+
+## 0.3 — Starters de proveedor, más adelante
+
+El esqueleto importa el BOM de Spring AI 2.0.2 y no declara `spring-ai-starter-model-openai`, `anthropic`, `google-genai` ni `ollama`. Sin un perfil, esos starters se autoconfiguran y la aplicación no arranca si falta la clave. Entran en la fase 0.5, con `spring.ai.model.*=none` para los que no estén activos. PDFBox, ArchUnit, el cliente Java de pgvector y Testcontainers siguen fuera hasta la fase que los usa.
