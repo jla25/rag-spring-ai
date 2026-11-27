@@ -18,6 +18,8 @@ services:
   api:
     build: .
     env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-fake}
     depends_on:
       db:
         condition: service_healthy

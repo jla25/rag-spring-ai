@@ -1,0 +1,21 @@
+spring:
+  ai:
+    model:
+      chat: google-genai
+      "embedding.text": google-genai
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          model: ${LLM_MODEL:gemini-3.5-flash-lite}
+          temperature: 0.0
+        embedding:
+          text:
+            model: ${EMBEDDINGS_MODEL:gemini-embedding-001}
+            dimensions: ${EMBEDDINGS_DIM:768}
+
+rag:
+  embedding:
+    similarity-threshold: ${SIMILARITY_THRESHOLD:0.58}
+  eval:
+    judge-model: ${JUDGE_MODEL:gemini-3.8-flash}

@@ -1,0 +1,10 @@
+spring:
+  ai:
+    model:
+      chat: none
+      embedding: none
+      "embedding.text": none
+
+rag:
+  embedding:
+    similarity-threshold: 0

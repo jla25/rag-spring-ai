@@ -10,6 +10,52 @@ spring:
     password: ${DATABASE_PASSWORD:rag}
   flyway:
     enabled: true
+  ai:
+    model:
+      chat: none
+      # OpenAI y Ollama miran esta clave. Google mira embedding.text. Las dos en none.
+      embedding: none
+      "embedding.text": none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+    retry:
+      max-attempts: ${LLM_MAX_RETRIES:3}
+    chat:
+      observations:
+        log-prompt: false
+        log-completion: false
+
+rag:
+  docs-path: ${DOCS_PATH:/app/docs}
+  prompts-path: ${PROMPTS_PATH:/app/prompts}
+  datasets-path: ${DATASETS_PATH:/app/eval/datasets}
+  chunking:
+    max-tokens: ${CHUNK_MAX_TOKENS:500}
+    overlap-tokens: ${CHUNK_OVERLAP:50}
+  retrieval:
+    mode: ${RETRIEVAL_MODE:vector}
+    top-k: ${TOP_K:5}
+    rrf-k: ${RRF_K:60}
+    include-obsolete: ${INCLUDE_OBSOLETE:false}
+  embedding:
+    dimension: ${EMBEDDINGS_DIM:768}
+    similarity-threshold: ${SIMILARITY_THRESHOLD:}
+  generation:
+    prompt-version: ${PROMPT_VERSION:v3}
+    timeout: ${LLM_TIMEOUT:20s}
+  privacy:
+    enabled: ${PRIVACY_GUARD_ENABLED:true}
+  eval:
+    judge-model: ${JUDGE_MODEL:}
+    judge-prompt-version: ${JUDGE_PROMPT_VERSION:v1}
+    default-repeats: 3
+    delay-between-calls: ${EVAL_DELAY:0s}
+  api:
+    key: ${API_KEY:}
+    max-question-chars: 1000
 
 server:
   port: 8080
