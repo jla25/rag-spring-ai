@@ -38,4 +38,10 @@ Spring Boot **4.1.2** y Spring AI **2.0.2**. Están en Maven Central y son las q
 
 ## 0.3 — Starters de proveedor, más adelante
 
-El esqueleto importa el BOM de Spring AI 2.0.2 y no declara `spring-ai-starter-model-openai`, `anthropic`, `google-genai` ni `ollama`. Sin un perfil, esos starters se autoconfiguran y la aplicación no arranca si falta la clave. Entran en la fase 0.5, con `spring.ai.model.*=none` para los que no estén activos. PDFBox, ArchUnit, el cliente Java de pgvector y Testcontainers siguen fuera hasta la fase que los usa.
+El esqueleto importa el BOM de Spring AI 2.0.2 y no declara `spring-ai-starter-model-openai`, `anthropic`, `google-genai` ni `ollama`. Sin un perfil, esos starters se autoconfiguran y la aplicación no arranca si falta la clave. Entran en la fase 0.5, con `spring.ai.model.*=none` para los que no estén activos. PDFBox, el cliente Java de pgvector y Testcontainers siguen fuera hasta la fase que los usa.
+
+## 0.4 — ArchUnit con JUnit 6
+
+La dependencia de test es `com.tngtech.archunit:archunit-junit6` **1.5.1**. El plan nombraba `archunit-junit5`. Spring Boot 4.1.2 trae JUnit Jupiter 6.0.3, y ArchUnit 1.5.1 usa `archunit-junit6` para ese motor.
+
+Las reglas de `application`, `evaluation` y `api` llaman a `allowEmptyShould(true)`. ArchUnit 1.5 falla un `should()` que no encuentra clases, y esos paquetes todavía no existen. Los tests no entran en el análisis (`ImportOption.DoNotIncludeTests`): `ChunkTest` está en el paquete `domain` y usa JUnit.
