@@ -1,0 +1,21 @@
+spring:
+  ai:
+    model:
+      chat: openai
+      embedding: ollama
+      "embedding.text": ollama
+    openai:
+      api-key: ${LLM_API_KEY:local}
+      base-url: ${LLM_BASE_URL:http://host.docker.internal:8000/v1}
+      chat:
+        model: ${LLM_MODEL}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://host.docker.internal:11434}
+      embedding:
+        model: ${EMBEDDINGS_MODEL}
+
+rag:
+  embedding:
+    similarity-threshold: ${SIMILARITY_THRESHOLD:}
+  eval:
+    judge-model: ${JUDGE_MODEL:}

@@ -1,0 +1,28 @@
+spring:
+  ai:
+    model:
+      chat: anthropic
+      embedding: ${EMBEDDINGS_PROVIDER:none}
+      "embedding.text": ${EMBEDDINGS_PROVIDER:google-genai}
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY}
+      chat:
+        model: ${LLM_MODEL}
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        embedding:
+          text:
+            model: ${EMBEDDINGS_MODEL:gemini-embedding-001}
+            dimensions: ${EMBEDDINGS_DIM:768}
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      embedding:
+        model: ${EMBEDDINGS_MODEL:text-embedding-3-small}
+        dimensions: ${EMBEDDINGS_DIM:768}
+
+rag:
+  embedding:
+    similarity-threshold: ${SIMILARITY_THRESHOLD:}
+  eval:
+    judge-model: ${JUDGE_MODEL:}

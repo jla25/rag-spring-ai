@@ -1,0 +1,19 @@
+spring:
+  ai:
+    model:
+      chat: openai
+      embedding: openai
+      "embedding.text": openai
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        model: ${LLM_MODEL}
+      embedding:
+        model: ${EMBEDDINGS_MODEL:text-embedding-3-small}
+        dimensions: ${EMBEDDINGS_DIM:768}
+
+rag:
+  embedding:
+    similarity-threshold: ${SIMILARITY_THRESHOLD:}
+  eval:
+    judge-model: ${JUDGE_MODEL:}
