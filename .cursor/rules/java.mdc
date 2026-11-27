@@ -1,0 +1,12 @@
+---
+description: Convenciones de Java
+globs: "**/*.java"
+alwaysApply: false
+---
+
+- Java 21. En el dominio, modelos inmutables con `record`.
+- Identificadores, nombres de clase y mensajes de commit en inglés. Comentarios en español.
+- Sin `System.out` ni `System.err`. El registro llega con el logging de Spring Boot.
+- Sin secretos en el código. Sin valores de configuración incrustados: modelos, umbrales, top-k, rutas y timeouts salen de la configuración.
+- No añadas dependencias que la spec de la fase no liste. Spring Boot se queda en 4.1.2 y Spring AI en 2.0.2 salvo decisión anotada en `design/architecture-notes.md`.
+- No adelantes paquetes de una fase posterior.

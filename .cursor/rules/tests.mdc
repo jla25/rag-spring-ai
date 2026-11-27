@@ -1,0 +1,11 @@
+---
+description: Convenciones de pruebas
+globs: src/test/**
+alwaysApply: false
+---
+
+- JUnit 5 y AssertJ. Unitarias sin levantar Spring cuando la spec lo pida. Integración con Testcontainers y la imagen `pgvector/pgvector:pg17`. Las reglas de dependencia, con ArchUnit.
+- Los tests nunca llaman a un proveedor real. Usan los perfiles `fake` y `test`, con `FakeChatModel` y `FakeEmbeddingModel`.
+- Cada test comprueba un comportamiento y lleva un nombre descriptivo en inglés.
+- `docs/`, `prompts/` y `eval/datasets/` son fixtures de solo lectura. No se modifican para hacer pasar un test.
+- Se ejecutan con `docker compose run --rm test`.
