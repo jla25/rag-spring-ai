@@ -1,0 +1,17 @@
+# Secrets — never commit real keys
+.env
+.env.*
+!.env.example
+
+# Maven / Java
+target/
+
+# Editors / OS
+.vscode/
+.idea/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Local data
+pgdata/

@@ -1,0 +1,26 @@
+---
+description: Arquitectura y reglas de trabajo del proyecto (siempre activas)
+alwaysApply: true
+---
+
+# Arquitectura: puertos y adaptadores
+
+Paquete raíz: `es.clavei.coworkrag`.
+
+- `domain` (`model`, `port`, `error`) solo depende de `java.*`. No importa Spring, Spring AI ni JDBC.
+- `application` y `evaluation` no dependen de `adapters`, `config` ni `api`.
+- `api` no depende de `adapters`.
+- Solo `config` lee propiedades. Ningún otro paquete usa `@Value` ni `Environment`.
+- Los adaptadores implementan los puertos del dominio. Un adaptador no importa otro adaptador.
+- La ingesta, la consulta y la evaluación no se saltan estas fronteras. La consulta se orquesta con advisors de Spring AI a partir de la fase 2.2; no adelantar esa fase.
+
+# Prohibiciones
+
+1. Nada de valores de configuración en el código (modelos, top-k, umbrales, rutas, timeouts, llaves): salen de `RagProperties` cuando la fase 0.5 lo cree.
+2. Nada de prompts incrustados en el código: viven en `prompts/` y se cargan con el repositorio de prompts.
+3. Nunca escribas una API key en un archivo versionado. Solo `.env` (ignorado) y, cuando una fase lo pida, `.env.example` con valores vacíos.
+4. No añadas dependencias que la spec de la fase no liste.
+5. No hagas `git commit`, `git push` ni cambies de rama.
+6. No toques archivos fuera de los que lista la spec de la fase actual.
+7. Si un paso de la spec falla, DETENTE y reporta `FALLO X.Y.N: ...`. No improvises.
+8. No modifiques `docs/`, `prompts/` ni `eval/datasets/`: son la línea base copiada de Python.
