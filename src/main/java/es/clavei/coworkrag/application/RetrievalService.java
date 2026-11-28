@@ -1,6 +1,8 @@
 package es.clavei.coworkrag.application;
 
+import es.clavei.coworkrag.domain.model.RedactionResult;
 import es.clavei.coworkrag.domain.port.ChunkRetriever;
+import es.clavei.coworkrag.domain.port.PrivacyGuard;
 
 import java.util.List;
 import java.util.Locale;
@@ -14,6 +16,7 @@ public final class RetrievalService {
     private final int defaultTopK;
     private final Double similarityThreshold;
     private final int maxQuestionChars;
+    private final PrivacyGuard privacy;
 
     public RetrievalService(
             ChunkRetriever vectorRetriever,
@@ -21,13 +24,15 @@ public final class RetrievalService {
             String defaultMode,
             int defaultTopK,
             Double similarityThreshold,
-            int maxQuestionChars) {
+            int maxQuestionChars,
+            PrivacyGuard privacy) {
         this.vectorRetriever = vectorRetriever;
         this.hybridRetriever = hybridRetriever;
         this.defaultMode = defaultMode == null ? "vector" : defaultMode.toLowerCase(Locale.ROOT);
         this.defaultTopK = defaultTopK;
         this.similarityThreshold = similarityThreshold;
         this.maxQuestionChars = maxQuestionChars;
+        this.privacy = privacy;
     }
 
     public RetrievalReport retrieve(String question, Integer topK, String mode) {
@@ -42,11 +47,12 @@ public final class RetrievalService {
         if (k < 1) {
             throw new IllegalArgumentException("topK must be >= 1");
         }
+        RedactionResult masked = this.privacy.redact(text);
         ChunkRetriever retriever = retriever(mode);
-        var chunks = retriever.retrieve(text, k);
+        var chunks = retriever.retrieve(masked.text(), k);
         Double best = Relevance.bestSimilarity(chunks);
         boolean passed = similarityThreshold != null && Relevance.passes(chunks, similarityThreshold);
-        return new RetrievalReport(chunks, best, similarityThreshold, passed, List.of());
+        return new RetrievalReport(chunks, best, similarityThreshold, passed, masked.redactions());
     }
 
     private ChunkRetriever retriever(String mode) {

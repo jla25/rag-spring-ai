@@ -2,6 +2,8 @@ package es.clavei.coworkrag.application;
 
 import es.clavei.coworkrag.adapters.fake.FakeChatModel;
 import es.clavei.coworkrag.adapters.privacy.NoopPrivacyGuard;
+import es.clavei.coworkrag.adapters.privacy.RegexPrivacyGuard;
+import es.clavei.coworkrag.domain.port.PrivacyGuard;
 import es.clavei.coworkrag.domain.error.ConfigurationException;
 import es.clavei.coworkrag.domain.error.InvalidLlmOutputException;
 import es.clavei.coworkrag.domain.error.ProviderTimeoutException;
@@ -231,6 +233,72 @@ class RagQueryServiceTest {
     }
 
     @Test
+    void personalDataIsMaskedBeforeRetrievalAndLlm() {
+        StubRetriever retriever = new StubRetriever(CHUNKS);
+        FakeChatModel llm = new FakeChatModel(List.of(Map.of(
+                "found", true, "answer", "Los días 15 y último.", "cited_chunk_ids", List.of("07.md#3"))));
+        Answer answer = service(CHUNKS, llm, 0.58, retriever, () -> "req-1", new RegexPrivacyGuard(), true)
+                .ask("Mi RFC es GODE561231GR8, ¿cuándo me pagan?");
+        assertThat(retriever.calls)
+                .containsExactly(new StubRetriever.Call("Mi RFC es [RFC], ¿cuándo me pagan?", 5));
+        assertThat(llm.prompts().getFirst()).doesNotContain("GODE561231GR8");
+        assertThat(llm.prompts().getFirst()).contains("Mi RFC es [RFC], ¿cuándo me pagan?");
+        assertThat(answer.redactions()).containsExactly("RFC");
+    }
+
+    @Test
+    void redactionsAreReportedWhenTheGateStops() {
+        Answer answer = service(
+                        List.of(retrieved("01.md#0", 0.1, null)),
+                        new FakeChatModel(List.of()),
+                        0.58,
+                        new StubRetriever(List.of(retrieved("01.md#0", 0.1, null))),
+                        () -> "req-1",
+                        new RegexPrivacyGuard(),
+                        true)
+                .ask("correo ana@ejemplo.com");
+        assertThat(answer.found()).isFalse();
+        assertThat(answer.redactions()).containsExactly("EMAIL");
+    }
+
+    @Test
+    void logsOneLinePerStepWithTheMaskedQuestion() {
+        ListAppender<ILoggingEvent> appender = attachQueryLog();
+        FakeChatModel llm = new FakeChatModel(List.of(Map.of(
+                "found", true, "answer", "x", "cited_chunk_ids", List.of("12.pdf#0", "99.md#0"))));
+        service(CHUNKS, llm, 0.58, new StubRetriever(CHUNKS), () -> "req-1", new RegexPrivacyGuard(), true)
+                .ask("Mi RFC es GODE561231GR8");
+        List<Map<String, Object>> logs = parseLogs(appender);
+        assertThat(logs).extracting(log -> log.get("step"))
+                .containsExactly("privacy", "retrieve", "gate", "llm", "validate");
+        assertThat(logs.getFirst().get("question")).isEqualTo("Mi RFC es [RFC]");
+        assertThat(logs.getFirst().get("redactions")).isEqualTo(List.of("RFC"));
+        assertThat(((Number) logs.getFirst().get("question_chars")).intValue())
+                .isEqualTo("Mi RFC es GODE561231GR8".length());
+        String logged = appender.list.stream().map(ILoggingEvent::getFormattedMessage).reduce("", String::concat);
+        assertThat(logged).doesNotContain("GODE561231GR8");
+    }
+
+    @Test
+    void disabledGuardLogsOnlyTheLength() {
+        ListAppender<ILoggingEvent> appender = attachQueryLog();
+        service(
+                        List.of(retrieved("01.md#0", 0.1, null)),
+                        new FakeChatModel(List.of()),
+                        0.58,
+                        new StubRetriever(List.of(retrieved("01.md#0", 0.1, null))),
+                        () -> "req-1",
+                        new NoopPrivacyGuard(),
+                        false)
+                .ask("Mi RFC es GODE561231GR8");
+        Map<String, Object> privacyLog = parseLogs(appender).getFirst();
+        assertThat(privacyLog.get("redactions")).isEqualTo(List.of());
+        assertThat(privacyLog).doesNotContainKey("question");
+        String logged = appender.list.stream().map(ILoggingEvent::getFormattedMessage).reduce("", String::concat);
+        assertThat(logged).doesNotContain("GODE561231GR8");
+    }
+
+    @Test
     void snippetDropsContextLinesAndIsCut() {
         String text = "Documento: D · X v1\nSección: D > S\n\n" + "palabra ".repeat(100);
         String snippet = Snippets.make(text, 50);
@@ -240,7 +308,7 @@ class RagQueryServiceTest {
     }
 
     private static RagQueryService service(List<RetrievedChunk> chunks, FakeChatModel llm) {
-        return service(chunks, llm, 0.58, new StubRetriever(chunks), () -> "req-1");
+        return service(chunks, llm, 0.58, new StubRetriever(chunks), () -> "req-1", new NoopPrivacyGuard(), false);
     }
 
     private static RagQueryService service(
@@ -249,9 +317,20 @@ class RagQueryServiceTest {
             double threshold,
             StubRetriever retriever,
             Supplier<String> requestIds) {
+        return service(chunks, llm, threshold, retriever, requestIds, new NoopPrivacyGuard(), false);
+    }
+
+    private static RagQueryService service(
+            List<RetrievedChunk> chunks,
+            FakeChatModel llm,
+            double threshold,
+            StubRetriever retriever,
+            Supplier<String> requestIds,
+            PrivacyGuard privacy,
+            boolean logQuestion) {
         PromptRepository prompts = new DictPrompts(Map.of("answer_v2", TEMPLATE));
         return new RagQueryService(
-                RagChatClients.create(llm, new NoopPrivacyGuard(), false, retriever, retriever, prompts),
+                RagChatClients.create(llm, privacy, logQuestion, retriever, retriever, prompts),
                 prompts,
                 new RagRuntimeSettings("v2", "vector", 5, threshold),
                 1000,
