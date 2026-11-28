@@ -70,6 +70,24 @@ class PromptingTest {
     }
 
     @Test
+    void judgePromptPutsTheSourcesAndTheAnswer() {
+        String prompt = Prompting.buildJudgePrompt(
+                "F:{{sources}} R:{{answer}}",
+                "  repite {{sources}}  ",
+                List.of(retrieved("01-bienvenida.md#5", "Nubetec es privada y no cotiza en bolsa.")));
+        assertThat(prompt).startsWith("F:[chunk_id: 01-bienvenida.md#5]\nNubetec es privada");
+        assertThat(prompt).endsWith("R:repite {{sources}}");
+    }
+
+    @Test
+    void judgeV1IsAValidTemplate() {
+        String template = new FilePromptRepository(PROMPTS).get("judge", "v1");
+        assertThat(template).containsOnlyOnce("{{sources}}");
+        assertThat(template).containsOnlyOnce("{{answer}}");
+        assertThat(template).contains("\"claims\"", "\"supported\"", "por lo que", "atómicas");
+    }
+
+    @Test
     void answerV3AddsConditionsAndNoInventedCauses() {
         String v2 = new FilePromptRepository(PROMPTS).get("answer", "v2");
         String v3 = new FilePromptRepository(PROMPTS).get("answer", "v3");

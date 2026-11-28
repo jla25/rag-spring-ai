@@ -12,6 +12,7 @@ import es.clavei.coworkrag.adapters.store.JdbcChunkStore;
 import es.clavei.coworkrag.application.IngestionService;
 import es.clavei.coworkrag.application.RagQueryService;
 import es.clavei.coworkrag.application.RagRuntimeSettings;
+import es.clavei.coworkrag.evaluation.FaithfulnessJudge;
 import es.clavei.coworkrag.application.RetrievalService;
 import es.clavei.coworkrag.domain.port.ChunkStore;
 import es.clavei.coworkrag.domain.port.Chunker;
@@ -177,5 +178,15 @@ public class RagConfiguration {
                 properties.embedding().similarityThreshold());
         return new RagQueryService(
                 ragChatClient, promptRepository, settings, properties.api().maxQuestionChars());
+    }
+
+    @Bean
+    FaithfulnessJudge faithfulnessJudge(
+            ChatModel chatModel, PromptRepository promptRepository, RagProperties properties) {
+        return new FaithfulnessJudge(
+                chatModel,
+                promptRepository,
+                properties.eval().judgePromptVersion(),
+                properties.eval().judgeModel());
     }
 }
