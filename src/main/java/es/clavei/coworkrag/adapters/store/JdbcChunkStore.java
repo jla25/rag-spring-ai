@@ -6,6 +6,7 @@ import es.clavei.coworkrag.domain.model.Chunk;
 import es.clavei.coworkrag.domain.model.Document;
 import es.clavei.coworkrag.domain.model.DocumentMetadata;
 import es.clavei.coworkrag.domain.model.DocumentStatus;
+import es.clavei.coworkrag.domain.model.IndexedDocument;
 import es.clavei.coworkrag.domain.model.RetrievedChunk;
 import es.clavei.coworkrag.domain.port.ChunkStore;
 
@@ -172,6 +173,86 @@ public final class JdbcChunkStore implements ChunkStore {
             }
             return List.copyOf(ranked);
         });
+    }
+
+    @Override
+    public List<IndexedDocument> listDocuments() {
+        return withDatabase(() -> jdbc.sql("""
+                        SELECT doc_id, path, title, sha256, code, version, valid_from, valid_to,
+                               replaces, owner, updated_on, superseded, status
+                        FROM documents
+                        ORDER BY doc_id
+                        """)
+                .query((rs, rowNum) -> new IndexedDocument(
+                        rs.getString("doc_id"),
+                        rs.getString("path"),
+                        rs.getString("title"),
+                        rs.getString("sha256"),
+                        new DocumentMetadata(
+                                rs.getString("code"),
+                                rs.getString("version"),
+                                rs.getObject("valid_from", java.time.LocalDate.class),
+                                rs.getObject("valid_to", java.time.LocalDate.class),
+                                rs.getString("replaces"),
+                                rs.getString("owner"),
+                                rs.getObject("updated_on", java.time.LocalDate.class),
+                                rs.getBoolean("superseded")),
+                        DocumentStatus.valueOf(rs.getString("status").toUpperCase(Locale.ROOT))))
+                .list());
+    }
+
+    @Override
+    public List<Chunk> chunksMissingEmbeddings(String docId) {
+        return withDatabase(() -> jdbc.sql("""
+                        SELECT c.chunk_id, c.doc_id, c.chunk_index, c.section_path, c.page, c.text
+                        FROM chunks c
+                        WHERE c.doc_id = ?
+                          AND NOT EXISTS (
+                              SELECT 1 FROM chunk_embeddings e
+                              WHERE e.chunk_id = c.chunk_id AND e.profile_id = ?
+                          )
+                        ORDER BY c.chunk_index
+                        """)
+                .param(docId)
+                .param(profileId)
+                .query((rs, rowNum) -> new Chunk(
+                        rs.getString("chunk_id"),
+                        rs.getString("doc_id"),
+                        rs.getInt("chunk_index"),
+                        rs.getString("section_path"),
+                        rs.getObject("page", Integer.class),
+                        rs.getString("text")))
+                .list());
+    }
+
+    @Override
+    public int saveEmbeddings(List<Chunk> chunks, List<float[]> embeddings) {
+        if (chunks.size() != embeddings.size()) {
+            throw new IllegalArgumentException(chunks.size() + " chunks but " + embeddings.size() + " embeddings");
+        }
+        for (float[] vector : embeddings) {
+            if (vector == null || vector.length != dimension) {
+                throw new IllegalArgumentException("every embedding must have " + dimension + " values");
+            }
+        }
+        withDatabase(() -> {
+            transactions.executeWithoutResult(status -> {
+                ensureProfile();
+                for (int index = 0; index < chunks.size(); index++) {
+                    jdbc.sql("""
+                                    INSERT INTO chunk_embeddings (chunk_id, profile_id, embedding)
+                                    VALUES (?, ?, ?::vector)
+                                    ON CONFLICT (chunk_id, profile_id) DO UPDATE SET embedding = EXCLUDED.embedding
+                                    """)
+                            .param(chunks.get(index).chunkId())
+                            .param(profileId)
+                            .param(new PGvector(embeddings.get(index)))
+                            .update();
+                }
+            });
+            return null;
+        });
+        return chunks.size();
     }
 
     private void ensureProfile() {

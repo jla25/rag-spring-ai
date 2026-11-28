@@ -96,3 +96,13 @@ Cliente Java: `com.pgvector:pgvector` 0.1.6. Testcontainers 2: artefacto `testco
 
 El servicio `test` de Compose monta el socket de Docker y, en Docker Desktop, no puede abrir el puerto publicado de Ryuk en `172.17.0.1`. Por eso lleva `TESTCONTAINERS_RYUK_DISABLED=true` y `TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal`.
 
+## 1.6 — Ingesta, perfil de embeddings y S3
+
+`IngestionService` vive en `application` y solo habla con puertos. `ProfileEmbedder` envuelve el `EmbeddingModel` de Spring AI: lotes de 100 y L2. El `profile_id` es `{proveedor}:{modelo}:{dimensión}`.
+
+S3: `EmbeddingOptions` 2.0.2 no lleva tipo de tarea. Las propiedades YAML de Google sí (`task-type`, `dimensions`), pero `GoogleGenAiTextEmbeddingModel` / `GoogleGenAiTextEmbeddingOptions` no están en `spring-ai-google-genai` 2.0.2. Esta fase no añade el SDK oficial. La ingesta verificada es la del perfil `fake`.
+
+Un documento con el mismo SHA-256 no se vuelve a trocear; si el perfil activo no tiene vectores, solo se calculan esos (`chunksMissingEmbeddings` + `saveEmbeddings`).
+
+`@WebMvcTest` vive en `spring-boot-starter-webmvc-test`. En Boot 4.1.2 ya no entra con `spring-boot-starter-test` (módulo partido, igual que ArchUnit en 0.4). Scope `test`.
+
