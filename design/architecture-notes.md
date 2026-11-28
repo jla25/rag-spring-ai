@@ -68,3 +68,9 @@ Los nombres salen de `spring-configuration-metadata.json` de los jars 2.0.2, no 
 
 La interfaz que Spring Boot 4.1.2 invoca es `org.springframework.boot.EnvironmentPostProcessor`, no `org.springframework.boot.env.EnvironmentPostProcessor`. El `spring-boot-maven-plugin` deja `META-INF/spring/*.imports` en la raíz del jar ejecutable, fuera de `BOOT-INF/classes`, y el lanzador no lo lee. `CoworkRagApplication` registra `RagEnvironmentCheck` como `ApplicationListener`. El fallo ocurre en `prepareEnvironment`, antes de Flyway y antes de la línea que anuncia el perfil activo.
 
+## 1.2 — El estado cruzado vive en el dominio
+
+`DocumentStatuses` está en `domain.model`. `fromHeader` es el estado de una cabecera. `resolveAcross` marca obsoleto todo documento cuyo código tiene otra versión más alta en el lote. La ingesta de la fase 1.6 vive en `application` y no puede depender de `adapters`, así que estas dos funciones no se quedan en el loader.
+
+`HeaderParser`, `DocumentAssembly` y `MarkdownLoader` están en `adapters.loaders`. `DocumentAssembly.build` es el que usará `PdfLoader` en la fase 1.3. El loader solo aplica el estado de la cabecera. El cruce entre documentos es un paso posterior, cuando el lote ya está cargado.
+
