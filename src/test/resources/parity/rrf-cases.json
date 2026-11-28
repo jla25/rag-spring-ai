@@ -1,0 +1,113 @@
+[
+  {
+    "name": "adds-the-contribution-of-each-list",
+    "rrf_k": 60,
+    "vector": [
+      {
+        "chunk_id": "a#0",
+        "vector_score": 0.9,
+        "text_rank": null
+      },
+      {
+        "chunk_id": "b#0",
+        "vector_score": 0.8,
+        "text_rank": null
+      }
+    ],
+    "text": [
+      {
+        "chunk_id": "b#0",
+        "vector_score": null,
+        "text_rank": 1
+      },
+      {
+        "chunk_id": "c#0",
+        "vector_score": null,
+        "text_rank": 2
+      }
+    ],
+    "fused": [
+      {
+        "chunk_id": "b#0",
+        "vector_score": 0.8,
+        "text_rank": 1,
+        "fused_score": 0.03252247488101534
+      },
+      {
+        "chunk_id": "a#0",
+        "vector_score": 0.9,
+        "text_rank": null,
+        "fused_score": 0.01639344262295082
+      },
+      {
+        "chunk_id": "c#0",
+        "vector_score": null,
+        "text_rank": 2,
+        "fused_score": 0.016129032258064516
+      }
+    ]
+  },
+  {
+    "name": "ties-are-broken-by-chunk-id",
+    "rrf_k": 60,
+    "vector": [
+      {
+        "chunk_id": "z#0",
+        "vector_score": 0.9,
+        "text_rank": null
+      }
+    ],
+    "text": [
+      {
+        "chunk_id": "a#0",
+        "vector_score": null,
+        "text_rank": 1
+      }
+    ],
+    "fused": [
+      {
+        "chunk_id": "a#0",
+        "vector_score": null,
+        "text_rank": 1,
+        "fused_score": 0.01639344262295082
+      },
+      {
+        "chunk_id": "z#0",
+        "vector_score": 0.9,
+        "text_rank": null,
+        "fused_score": 0.01639344262295082
+      }
+    ]
+  },
+  {
+    "name": "one-empty-list-keeps-the-other-order",
+    "rrf_k": 60,
+    "vector": [
+      {
+        "chunk_id": "a#0",
+        "vector_score": 0.9,
+        "text_rank": null
+      },
+      {
+        "chunk_id": "b#0",
+        "vector_score": 0.5,
+        "text_rank": null
+      }
+    ],
+    "text": [],
+    "fused": [
+      {
+        "chunk_id": "a#0",
+        "vector_score": 0.9,
+        "text_rank": null,
+        "fused_score": 0.01639344262295082
+      },
+      {
+        "chunk_id": "b#0",
+        "vector_score": 0.5,
+        "text_rank": null,
+        "fused_score": 0.016129032258064516
+      }
+    ]
+  }
+]

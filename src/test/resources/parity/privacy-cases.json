@@ -1,0 +1,183 @@
+{
+  "redact": [
+    {
+      "input": "Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?",
+      "text": "Mi RFC es [RFC], ¿cuándo me pagan la nómina?",
+      "redactions": [
+        "RFC"
+      ]
+    },
+    {
+      "input": "rfc de empresa: abc010203xy1",
+      "text": "rfc de empresa: [RFC]",
+      "redactions": [
+        "RFC"
+      ]
+    },
+    {
+      "input": "Mi CURP es GODE561231HDFRRN09",
+      "text": "Mi CURP es [CURP]",
+      "redactions": [
+        "CURP"
+      ]
+    },
+    {
+      "input": "curp gode561231hdfrrn09",
+      "text": "curp [CURP]",
+      "redactions": [
+        "CURP"
+      ]
+    },
+    {
+      "input": "Mi NSS es 12345678901",
+      "text": "Mi NSS es [NSS]",
+      "redactions": [
+        "NSS"
+      ]
+    },
+    {
+      "input": "CLABE 002180700123456789",
+      "text": "CLABE [CLABE]",
+      "redactions": [
+        "CLABE"
+      ]
+    },
+    {
+      "input": "tarjeta 4111 1111 1111 1111",
+      "text": "tarjeta [TARJETA]",
+      "redactions": [
+        "TARJETA"
+      ]
+    },
+    {
+      "input": "tarjeta 4111-1111-1111-1111.",
+      "text": "tarjeta [TARJETA].",
+      "redactions": [
+        "TARJETA"
+      ]
+    },
+    {
+      "input": "escríbeme a juan.perez+rh@gmail.com",
+      "text": "escríbeme a [EMAIL]",
+      "redactions": [
+        "EMAIL"
+      ]
+    },
+    {
+      "input": "llámame al 55 1234 5678",
+      "text": "llámame al [TELEFONO]",
+      "redactions": [
+        "TELEFONO"
+      ]
+    },
+    {
+      "input": "o al +52 (55) 1234-5678",
+      "text": "o al [TELEFONO]",
+      "redactions": [
+        "TELEFONO"
+      ]
+    },
+    {
+      "input": "móvil 5512345678",
+      "text": "móvil [TELEFONO]",
+      "redactions": [
+        "TELEFONO"
+      ]
+    },
+    {
+      "input": "RFC GODE561231GR8, tel 5512345678, otro tel 5587654321, correo a@b.mx",
+      "text": "RFC [RFC], tel [TELEFONO], otro tel [TELEFONO], correo [EMAIL]",
+      "redactions": [
+        "EMAIL",
+        "RFC",
+        "TELEFONO"
+      ]
+    },
+    {
+      "input": "GODE561231HDFRRN09",
+      "text": "[CURP]",
+      "redactions": [
+        "CURP"
+      ]
+    },
+    {
+      "input": "¿Cuántos días de vacaciones tengo en mi primer año?",
+      "text": "¿Cuántos días de vacaciones tengo en mi primer año?",
+      "redactions": []
+    },
+    {
+      "input": "El apoyo es de 6,000 MXN cada 3 años",
+      "text": "El apoyo es de 6,000 MXN cada 3 años",
+      "redactions": []
+    },
+    {
+      "input": "Vigente desde 2025-07-01, 30 días naturales, 1.5 salarios",
+      "text": "Vigente desde 2025-07-01, 30 días naturales, 1.5 salarios",
+      "redactions": []
+    },
+    {
+      "input": "Política RH-POL-011 v2.0",
+      "text": "Política RH-POL-011 v2.0",
+      "redactions": []
+    },
+    {
+      "input": "Pedido 4111111111111112",
+      "text": "Pedido 4111111111111112",
+      "redactions": []
+    },
+    {
+      "input": "Código postal 03100",
+      "text": "Código postal 03100",
+      "redactions": []
+    }
+  ],
+  "luhn": [
+    {
+      "digits": "4111111111111111",
+      "valid": true
+    },
+    {
+      "digits": "79927398713",
+      "valid": true
+    },
+    {
+      "digits": "4111111111111112",
+      "valid": false
+    }
+  ],
+  "classify": [
+    {
+      "digits": "002180700123456789",
+      "kind": "CLABE"
+    },
+    {
+      "digits": "4111111111111111",
+      "kind": "TARJETA"
+    },
+    {
+      "digits": "12345678901",
+      "kind": "NSS"
+    },
+    {
+      "digits": "5512345678",
+      "kind": "TELEFONO"
+    },
+    {
+      "digits": "525512345678",
+      "kind": "TELEFONO"
+    },
+    {
+      "digits": "20251231",
+      "kind": null
+    },
+    {
+      "digits": "123456789012",
+      "kind": null
+    }
+  ],
+  "noop": {
+    "input": "Mi RFC es GODE561231GR8",
+    "text": "Mi RFC es GODE561231GR8",
+    "redactions": []
+  }
+}
