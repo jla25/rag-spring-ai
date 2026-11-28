@@ -91,6 +91,19 @@ class FaithfulnessTest {
     }
 
     @Test
+    void aMarkdownFenceIsUnwrapped() {
+        String fenced = """
+                ```json
+                {"claims": [{"claim": "Es privada", "supported": true}]}
+                ```
+                """;
+        FaithfulnessJudge judge = judge(new FakeChatModel(List.of(fenced)), null);
+        FaithfulnessVerdict verdict = judge.judge(ANSWER, List.of(SOURCE));
+        assertThat(verdict.score()).isEqualTo(1.0);
+        assertThat(verdict.claimsTotal()).isEqualTo(1);
+    }
+
+    @Test
     void judgeModelIsAppliedPerCallAndBlankMeansSelfEvaluation() {
         OptionCapture withModel = new OptionCapture(new FakeChatModel(List.of(Map.of("claims", List.of()))));
         FaithfulnessJudge named = new FaithfulnessJudge(withModel, prompts(), "v1", "gemini-3.8-flash");

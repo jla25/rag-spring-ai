@@ -9,6 +9,7 @@ public final class AdvisorOrders {
     public static final int CITATION = 30;
     public static final int CONTEXT = 40;
     public static final int STRUCTURED_OUTPUT = 50;
+    public static final int JSON_FENCE = 55;
 
     private AdvisorOrders() {
     }

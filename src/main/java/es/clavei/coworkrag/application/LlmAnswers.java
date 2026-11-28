@@ -18,7 +18,7 @@ public final class LlmAnswers {
 
     public static LlmAnswer parse(String text) {
         try {
-            LlmAnswer answer = MAPPER.readValue(text, LlmAnswer.class);
+            LlmAnswer answer = MAPPER.readValue(JsonTexts.unwrap(text), LlmAnswer.class);
             if (answer == null || answer.citedChunkIds() == null || answer.answer() == null) {
                 throw new InvalidLlmOutputException("invalid LLM output");
             }

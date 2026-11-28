@@ -28,6 +28,7 @@ public final class RagChatClients {
                         new RelevanceGateAdvisor(),
                         new CitationValidationAdvisor(),
                         new ContextAugmentationAdvisor(prompts),
+                        new JsonFenceAdvisor(),
                         StructuredOutputValidationAdvisor.builder()
                                 .outputJsonSchema(LlmAnswerSchema.JSON)
                                 .maxRepeatAttempts(1)

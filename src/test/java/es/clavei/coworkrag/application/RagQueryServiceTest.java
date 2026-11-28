@@ -129,6 +129,19 @@ class RagQueryServiceTest {
     }
 
     @Test
+    void aMarkdownFenceDoesNotRetryTheModel() {
+        FakeChatModel llm = new FakeChatModel(List.of("""
+                ```json
+                {"found": true, "answer": "Cuatro semanas.", "cited_chunk_ids": ["12.pdf#0"]}
+                ```
+                """));
+        Answer answer = service(CHUNKS, llm).ask("¿paternidad?");
+        assertThat(answer.found()).isTrue();
+        assertThat(answer.answer()).isEqualTo("Cuatro semanas.");
+        assertThat(llm.callCount()).isEqualTo(1);
+    }
+
+    @Test
     void retrieverErrorsPropagate() {
         StubRetriever retriever = new StubRetriever(List.of(), new ProviderTimeoutException("embeddings lentos"));
         FakeChatModel llm = new FakeChatModel(List.of());
