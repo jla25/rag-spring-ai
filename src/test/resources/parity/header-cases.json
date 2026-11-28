@@ -1,0 +1,59 @@
+{
+  "parse": {
+    "line": "Código: RH-POL-011 · Versión 1.0 · Vigente desde: 2023-03-01 · **Vigente hasta: 2025-06-30. Reemplazada por la versión 2.0.**",
+    "metadata": {
+      "code": "RH-POL-011",
+      "version": "1.0",
+      "valid_from": "2023-03-01",
+      "valid_to": "2025-06-30",
+      "replaces": null,
+      "owner": null,
+      "updated_on": null,
+      "superseded": true
+    }
+  },
+  "split": {
+    "content": "# Título\n\nTexto sin cabecera.\n",
+    "metadata": {
+      "code": null,
+      "version": null,
+      "valid_from": null,
+      "valid_to": null,
+      "replaces": null,
+      "owner": null,
+      "updated_on": null,
+      "superseded": false
+    },
+    "remaining": "# Título\n\nTexto sin cabecera.\n"
+  },
+  "status": [
+    {
+      "metadata": {
+        "code": null,
+        "version": null,
+        "valid_from": null,
+        "valid_to": "2025-06-30",
+        "replaces": null,
+        "owner": null,
+        "updated_on": null,
+        "superseded": false
+      },
+      "today": "2026-01-01",
+      "status": "obsolete"
+    },
+    {
+      "metadata": {
+        "code": null,
+        "version": null,
+        "valid_from": null,
+        "valid_to": "2030-01-01",
+        "replaces": null,
+        "owner": null,
+        "updated_on": null,
+        "superseded": false
+      },
+      "today": "2026-01-01",
+      "status": "current"
+    }
+  ]
+}

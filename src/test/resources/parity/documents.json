@@ -1,0 +1,236 @@
+[
+  {
+    "doc_id": "01-bienvenida-y-organizacion.md",
+    "path": "01-bienvenida-y-organizacion.md",
+    "title": "Bienvenida a Nubetec",
+    "content": "# Bienvenida a Nubetec\n\n\n## Quiénes somos\n\nNubetec es una empresa de software fundada en 2016 en Guadalajara, Jalisco. Desarrollamos una plataforma de facturación electrónica y cobranza para pequeñas y medianas empresas. Actualmente somos 240 colaboradores distribuidos entre las oficinas de Guadalajara (sede principal) y Ciudad de México, además de personas que trabajan en modalidad remota en otros estados.\n\n## Misión y valores\n\nNuestra misión es que cualquier negocio pueda cobrar y facturar sin fricción. Nuestros valores son:\n\n- **Claridad:** escribimos para que nos entiendan, no para impresionar.\n- **Responsabilidad:** si algo es tuyo, lo llevas hasta el final.\n- **Cliente primero:** las decisiones se justifican por su impacto en el cliente.\n- **Aprendizaje continuo:** preferimos equivocarnos rápido y corregir.\n\n## Estructura de áreas\n\n| Área | Dirección | Ubicación principal |\n|---|---|---|\n| Ingeniería | Laura Méndez (CTO) | Guadalajara |\n| Producto | Andrés Robles | Guadalajara |\n| Ventas | Mariana Ortiz | Ciudad de México |\n| Operaciones y Soporte | Jorge Salinas | Guadalajara |\n| Finanzas | Patricia Cárdenas (CFO) | Ciudad de México |\n| Recursos Humanos (Gente) | Daniela Fuentes | Guadalajara |\n\n## Oficinas\n\n- **Guadalajara:** Av. Ejemplo 1234, piso 5, Col. Providencia. Horario de acceso: 7:00 a 21:00, lunes a viernes.\n- **Ciudad de México:** Calle Ficticia 56, piso 2, Col. Roma Norte. Horario de acceso: 8:00 a 20:00, lunes a viernes.\n\nEl acceso fuera de horario o en fin de semana requiere autorización previa de tu líder y aviso a seguridad@nubetec.example.\n\n## Contactos útiles\n\n| Tema | Contacto |\n|---|---|\n| Nómina, vacaciones, prestaciones | gente@nubetec.example |\n| Reembolsos y gastos | gastos@nubetec.example |\n| Soporte de TI y accesos | Mesa de Ayuda en el portal \"Soporte TI\" o ti@nubetec.example |\n| Incidentes de seguridad | seguridad@nubetec.example (24/7) |\n| Línea de ética (anónima) | etica.nubetec.example |\n\n## Información que no encontrarás aquí\n\nNubetec es una empresa privada y no cotiza en bolsa. La información financiera de la compañía es confidencial y solo se comparte en las reuniones trimestrales generales (all-hands).\n",
+    "sha256": "78442f3a43ac09d898391e53f392dad04777a2b59dce63a86398fc695a84ee89",
+    "metadata": {
+      "code": null,
+      "version": "3.1",
+      "valid_from": null,
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Recursos Humanos",
+      "updated_on": "2026-02-10",
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "02-politica-vacaciones.md",
+    "path": "02-politica-vacaciones.md",
+    "title": "Política de vacaciones",
+    "content": "# Política de vacaciones\n\n\n## Objetivo\n\nEstablecer cómo se calculan, solicitan y aprueban los días de vacaciones de las personas colaboradoras de Nubetec, en cumplimiento con la Ley Federal del Trabajo y con las mejoras que otorga la empresa.\n\n## Días de vacaciones por antigüedad\n\nNubetec otorga los días que marca la ley más 2 días adicionales a partir del segundo año.\n\n| Años cumplidos | Días por ley | Días Nubetec |\n|---|---|---|\n| 1 | 12 | 12 |\n| 2 | 14 | 16 |\n| 3 | 16 | 18 |\n| 4 | 18 | 20 |\n| 5 | 20 | 22 |\n| 6 a 10 | 22 | 24 |\n| 11 a 15 | 24 | 26 |\n\nLos días se generan al cumplir cada aniversario. Durante el primer año la persona colaboradora puede adelantar hasta 5 días de los 12 que le corresponderán al cumplir el año, siempre que tenga al menos 6 meses de antigüedad.\n\n## Prima vacacional\n\nNubetec paga una prima vacacional del 50% sobre el salario de los días de vacaciones (la ley establece un mínimo del 25%). Se paga en la quincena siguiente al disfrute de las vacaciones.\n\n## Cómo solicitar vacaciones\n\n1. Entra al portal **Gente** y selecciona \"Solicitar ausencia\" > \"Vacaciones\".\n2. Elige las fechas. El sistema muestra tu saldo disponible.\n3. Tu líder directo recibe la solicitud y debe aprobarla o rechazarla en un máximo de 3 días hábiles.\n4. Las solicitudes deben hacerse con al menos **15 días naturales de anticipación** para periodos de 3 días o más. Para 1 o 2 días basta con 3 días hábiles.\n\n## Periodos de restricción\n\n- Equipo de Soporte: no se aprueban vacaciones la última semana de cada mes ni del 20 de diciembre al 6 de enero, salvo autorización del director de Operaciones.\n- Equipo de Finanzas: no se aprueban vacaciones del 1 al 10 de cada mes (cierre contable).\n\n## Acumulación y vencimiento\n\n- Las vacaciones deben disfrutarse dentro de los 18 meses posteriores a la fecha en que se generaron.\n- Se pueden acumular como máximo **5 días** al siguiente periodo. Los días que excedan ese límite y no se tomen dentro del plazo se pierden.\n- Las vacaciones no se pueden cambiar por dinero, excepto al terminar la relación laboral.\n\n## Días festivos\n\nAdemás de las vacaciones, Nubetec otorga los días de descanso obligatorio de ley y estos días adicionales: Jueves Santo, Viernes Santo, 2 de noviembre, 12 de diciembre, 24 de diciembre y 31 de diciembre.\n",
+    "sha256": "9b6630907bf96d0206b98d153ce25ed86a27252d572dcb9f00fcd5de01b003c6",
+    "metadata": {
+      "code": "RH-POL-004",
+      "version": "2.0",
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Recursos Humanos",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "03-politica-trabajo-remoto.md",
+    "path": "03-politica-trabajo-remoto.md",
+    "title": "Política de trabajo híbrido y remoto",
+    "content": "# Política de trabajo híbrido y remoto\n\n\n## Resumen\n\nNubetec opera bajo un modelo **híbrido**. La cantidad de días en oficina depende del área. El trabajo 100% remoto es posible solo con aprobación.\n\n## Días de oficina por área\n\n| Área | Días en oficina por semana | Días fijos |\n|---|---|---|\n| Ingeniería y Producto | 1 | Miércoles |\n| Ventas | 2 | Martes y jueves |\n| Operaciones y Soporte | 2 | Martes y jueves |\n| Finanzas y Recursos Humanos | 3 | Lunes, miércoles y jueves |\n\nLos equipos pueden acordar días adicionales de oficina para eventos, planeación trimestral o capacitación. Se avisan con al menos una semana de anticipación.\n\n## Trabajo 100% remoto\n\nUna persona puede trabajar de forma totalmente remota si:\n\n1. Tiene al menos 6 meses de antigüedad.\n2. Su desempeño en la última evaluación es \"cumple\" o superior.\n3. Lo aprueban su director de área y Recursos Humanos.\n\nLas personas contratadas desde el inicio como remotas (por vivir fuera de Guadalajara o Ciudad de México) no necesitan esta aprobación. Se espera que viajen a una oficina al menos 2 veces al año para la planeación semestral; los gastos de ese viaje se cubren conforme a la política de gastos y viajes.\n\n## Horario\n\n- Horario núcleo: 10:00 a 16:00, hora del centro de México. En ese horario se espera disponibilidad para reuniones.\n- Fuera del horario núcleo cada persona organiza su jornada con su equipo.\n\n## Trabajar desde otro lugar\n\n- **Dentro de México:** permitido sin aviso, siempre que se cumplan los días de oficina y haya conexión estable.\n- **Desde el extranjero:** máximo **30 días naturales por año**, con aviso a tu líder y a gente@nubetec.example al menos 15 días antes. Por temas fiscales y de seguridad, no se permite trabajar desde países con sanciones internacionales.\n\n## Requisitos para trabajar fuera de la oficina\n\n- Usar siempre la VPN corporativa (ver Política de seguridad de la información).\n- Contar con un espacio adecuado y una conexión de al menos 20 Mbps.\n- El equipo y los apoyos económicos para trabajo remoto se describen en el documento \"Apoyo para home office\".\n",
+    "sha256": "90ee7a5413493fd7de54d081282b6038ed3bdfa7d01124ad1cfc1c5d691fc651",
+    "metadata": {
+      "code": "RH-POL-011",
+      "version": "2.0",
+      "valid_from": "2025-07-01",
+      "valid_to": null,
+      "replaces": "RH-POL-011 v1.0",
+      "owner": "Recursos Humanos",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "04-politica-trabajo-hibrido-2023.md",
+    "path": "04-politica-trabajo-hibrido-2023.md",
+    "title": "Política de trabajo híbrido (versión anterior)",
+    "content": "# Política de trabajo híbrido (versión anterior)\n\n\n## Resumen\n\nNubetec opera bajo un modelo híbrido en el que todas las personas colaboradoras asisten a la oficina **3 días por semana**: lunes, martes y jueves.\n\n## Trabajo 100% remoto\n\nNo se autoriza el trabajo 100% remoto, salvo casos médicos documentados y aprobados por Recursos Humanos.\n\n## Trabajar desde el extranjero\n\nSe permite trabajar desde el extranjero un máximo de 10 días hábiles por año, con autorización del director de área.\n\n## Apoyo económico\n\nSe otorga un apoyo único de 3,000 MXN para mobiliario de oficina en casa. No hay apoyo mensual de internet.\n",
+    "sha256": "d946c6e49061d95204570a4b94133f63862f4511e7ee66b51856f8edb390e673",
+    "metadata": {
+      "code": "RH-POL-011",
+      "version": "1.0",
+      "valid_from": "2023-03-01",
+      "valid_to": "2025-06-30",
+      "replaces": null,
+      "owner": null,
+      "updated_on": null,
+      "superseded": true
+    },
+    "status": "obsolete"
+  },
+  {
+    "doc_id": "05-apoyo-home-office.md",
+    "path": "05-apoyo-home-office.md",
+    "title": "Apoyo para home office",
+    "content": "# Apoyo para home office\n\n\n## Equipo de cómputo\n\nTodas las personas reciben una laptop corporativa el primer día. Ingeniería y Producto reciben una MacBook Pro; el resto de las áreas, una laptop Windows o MacBook Air según disponibilidad. El equipo es propiedad de Nubetec y se devuelve al terminar la relación laboral.\n\n## Apoyos económicos\n\n| Apoyo | Monto | Frecuencia | Quién lo recibe |\n|---|---|---|---|\n| Mobiliario y accesorios (silla, monitor, teclado) | Hasta 6,000 MXN | Una vez cada 3 años | Todas las personas con al menos 1 día remoto por semana |\n| Internet | 500 MXN | Mensual, en nómina | Todas las personas con al menos 2 días remotos por semana |\n| Internet (100% remoto) | 800 MXN | Mensual, en nómina | Personas aprobadas como 100% remotas |\n\n## Cómo solicitar el apoyo de mobiliario\n\n1. Compra los artículos y pide factura (CFDI) a nombre de Nubetec.\n2. Sube la factura en el portal **Gastos** con la categoría \"Home office\".\n3. El reembolso se paga en la siguiente quincena después de la aprobación de Finanzas.\n\nEl apoyo de internet se agrega automáticamente a la nómina; no se necesita trámite.\n",
+    "sha256": "8e588c4a83508b84bbf17d770f5ea7170d6c0aa45be0f8b7dd3330594998c8d9",
+    "metadata": {
+      "code": null,
+      "version": "1.2",
+      "valid_from": "2025-07-01",
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Recursos Humanos y Finanzas",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "06-seguridad-de-la-informacion.md",
+    "path": "06-seguridad-de-la-informacion.md",
+    "title": "Política de seguridad de la información",
+    "content": "# Política de seguridad de la información\n\n\n## Principios\n\nToda la información de clientes es confidencial. Nubetec maneja datos fiscales de sus clientes y está sujeta a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.\n\n## Accesos y contraseñas\n\n- La autenticación de dos factores (2FA) es obligatoria en todas las herramientas corporativas.\n- Las contraseñas se guardan únicamente en el gestor de contraseñas corporativo. No se permite guardarlas en el navegador ni en documentos.\n- Las contraseñas deben tener al menos 14 caracteres.\n- Los accesos a producción se solicitan en la Mesa de Ayuda y expiran a los 90 días.\n\n## Trabajo fuera de la oficina\n\n- La **VPN corporativa es obligatoria** siempre que trabajes fuera de la red de la oficina.\n- No se permite usar redes Wi-Fi públicas (cafeterías, aeropuertos) sin VPN.\n- La pantalla debe bloquearse al alejarte del equipo, incluso en casa.\n- No se permite imprimir información de clientes fuera de la oficina.\n\n## Dispositivos\n\n- Solo se puede acceder a sistemas de clientes desde la laptop corporativa.\n- El correo y el chat corporativos pueden usarse en el celular personal si se instala la app de gestión de dispositivos.\n- Las memorias USB están bloqueadas en los equipos corporativos.\n\n## Reporte de incidentes\n\nSi pierdes tu laptop, recibes un correo sospechoso o crees que se expusieron datos:\n\n1. Escribe a **seguridad@nubetec.example** o llama a la línea de seguridad (disponible 24/7).\n2. Reporta en un máximo de **1 hora** desde que lo detectas.\n3. No intentes investigar por tu cuenta ni borrar evidencia.\n\nReportar a tiempo nunca tiene consecuencias negativas. No reportar un incidente conocido sí es una falta grave.\n",
+    "sha256": "c9ac6cfd4c1f5205c04c924d3dfba8d7433fdb6665b6f673b4b323626b8eba83",
+    "metadata": {
+      "code": "TI-POL-001",
+      "version": "4.0",
+      "valid_from": "2025-09-15",
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Seguridad de TI",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "07-faq-nomina-y-prestaciones.md",
+    "path": "07-faq-nomina-y-prestaciones.md",
+    "title": "Preguntas frecuentes: nómina y prestaciones",
+    "content": "# Preguntas frecuentes: nómina y prestaciones\n\n\n## ¿Cuándo me pagan?\n\nLa nómina se paga de forma quincenal: los días 15 y el último día de cada mes. Si cae en fin de semana o día festivo, se paga el día hábil anterior.\n\n## ¿Dónde veo mis recibos de nómina?\n\nEn el portal **Gente**, sección \"Mis recibos\". Ahí también puedes descargar los CFDI de nómina.\n\n## ¿Cuánto es el aguinaldo?\n\nNubetec paga 30 días de salario de aguinaldo (la ley establece 15). Se paga a más tardar el 15 de diciembre. Si entraste durante el año, se paga la parte proporcional.\n\n## ¿Qué prestaciones tengo?\n\n| Prestación | Detalle |\n|---|---|\n| Aguinaldo | 30 días |\n| Prima vacacional | 50% |\n| Vales de despensa | 3,000 MXN mensuales |\n| Fondo de ahorro | Aportas 13% de tu salario (con tope de ley) y Nubetec aporta lo mismo. Se entrega en diciembre. |\n| Seguro de gastos médicos mayores | Para ti, tu pareja e hijos. Suma asegurada de 5 millones de MXN. |\n| Seguro de vida | 24 meses de salario |\n| Apoyo de capacitación | Ver Política de capacitación |\n\n## ¿Puedo agregar a mis padres al seguro médico?\n\nSí, pagando la prima correspondiente vía descuento de nómina. Solicítalo a gente@nubetec.example durante enero, que es el periodo de renovación de la póliza.\n\n## ¿Cómo cambio mi cuenta bancaria?\n\nDesde el portal **Gente** > \"Mis datos\" > \"Cuenta bancaria\". El cambio aplica a partir de la siguiente quincena si se hace antes del día 10 o del día 25.\n\n## ¿Nubetec da bonos?\n\nExiste un bono anual por desempeño de entre 0 y 1.5 salarios mensuales, según la evaluación anual y los resultados de la empresa. Se paga en marzo. El equipo de Ventas tiene un esquema de comisiones distinto, descrito en su propio plan de compensación.\n",
+    "sha256": "b61ab99015dd3bcfbb4513d40f9a01958e9ea14e152cae4d274f64c22a54f1d9",
+    "metadata": {
+      "code": null,
+      "version": null,
+      "valid_from": null,
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Recursos Humanos",
+      "updated_on": "2026-01-20",
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "08-politica-capacitacion.md",
+    "path": "08-politica-capacitacion.md",
+    "title": "Política de capacitación y desarrollo",
+    "content": "# Política de capacitación y desarrollo\n\n\n## Presupuesto anual\n\nCada persona colaboradora cuenta con **15,000 MXN al año** para capacitación: cursos, libros, conferencias o certificaciones. El presupuesto no es acumulable: lo que no se usa en el año se pierde.\n\n## Qué cubre\n\n- Cursos en línea y presenciales relacionados con tu rol o con un rol al que quieras crecer dentro de Nubetec.\n- Libros técnicos y de negocio.\n- Boletos para conferencias. Si la conferencia es fuera de tu ciudad, el viaje se cubre aparte bajo la política de gastos y viajes, con aprobación del director de área.\n- Exámenes de certificación (por ejemplo, de proveedores de nube).\n\n## Qué no cubre\n\n- Maestrías y posgrados. Estos se revisan caso por caso en el programa de becas, que cubre hasta el 50% de la colegiatura con un compromiso de permanencia de 2 años.\n- Suscripciones de entretenimiento o cursos no relacionados con el trabajo.\n\n## Cómo usarlo\n\n1. Pide aprobación a tu líder por chat o correo.\n2. Paga y solicita factura a nombre de Nubetec.\n3. Sube la factura al portal **Gastos** con la categoría \"Capacitación\".\n\n## Tiempo para aprender\n\nCada persona puede dedicar hasta 4 horas al mes de su jornada laboral a capacitación, acordándolo con su líder.\n",
+    "sha256": "1b1e186efb62cb42844b366f5e4efae4fe18e9ca0b45eb43a1098476059f0d3d",
+    "metadata": {
+      "code": "RH-POL-007",
+      "version": "1.3",
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Recursos Humanos",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "09-codigo-de-conducta.md",
+    "path": "09-codigo-de-conducta.md",
+    "title": "Código de conducta",
+    "content": "# Código de conducta\n\n\n## Alcance\n\nAplica a todas las personas colaboradoras, contratistas y personas que nos visitan, en las oficinas, en eventos y en canales digitales de Nubetec.\n\n## Comportamiento esperado\n\n- Tratar a todas las personas con respeto, sin importar su rol, origen, género, orientación, religión o discapacidad.\n- Dar retroalimentación sobre el trabajo, no sobre la persona.\n- Proteger la información de clientes y de la empresa.\n- Declarar cualquier conflicto de interés (por ejemplo, tener participación en un proveedor).\n\n## Conductas no toleradas\n\n- Acoso o discriminación de cualquier tipo.\n- Represalias contra quien haga un reporte de buena fe.\n- Aceptar regalos de proveedores o clientes con un valor mayor a 1,000 MXN. Los regalos de menor valor deben reportarse a Finanzas.\n- Uso de recursos de la empresa para fines personales con fines de lucro.\n\n## Cómo reportar\n\n- Con tu líder o con Recursos Humanos (gente@nubetec.example).\n- De forma anónima en la línea de ética: etica.nubetec.example.\n\nEl comité de ética revisa cada reporte en un máximo de 10 días hábiles.\n\n## Consecuencias\n\nSegún la gravedad: llamada de atención, acta administrativa o terminación de la relación laboral.\n",
+    "sha256": "c7199fc063763432bd4b301d3e9cb3a4b4511d969ef40bd5c129935daf350b2e",
+    "metadata": {
+      "code": null,
+      "version": "2.1",
+      "valid_from": "2024-05-01",
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Dirección General y Recursos Humanos",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "10-proceso-incidentes-produccion.md",
+    "path": "10-proceso-incidentes-produccion.md",
+    "title": "Proceso de incidentes en producción",
+    "content": "# Proceso de incidentes en producción\n\n\n## Severidades\n\n| Severidad | Definición | Tiempo de respuesta | Actualización a clientes |\n|---|---|---|---|\n| SEV1 | La plataforma no permite facturar o cobrar a la mayoría de los clientes | 15 minutos | Cada 30 minutos |\n| SEV2 | Una funcionalidad importante falla para un grupo de clientes | 1 hora | Cada 2 horas |\n| SEV3 | Falla menor con alternativa disponible | Siguiente día hábil | No aplica |\n\n## Guardias (on-call)\n\n- Cada equipo de Ingeniería tiene una rotación semanal de guardia, de lunes a lunes.\n- La persona de guardia recibe una compensación de **1,200 MXN por semana** de guardia, más 400 MXN por cada incidente SEV1 o SEV2 atendido fuera de horario.\n- Si la persona de guardia no responde en 15 minutos, se escala automáticamente a su líder.\n\n## Pasos ante un incidente\n\n1. Declara el incidente en el canal #incidentes con la severidad estimada.\n2. Asigna un responsable de incidente (incident commander), que coordina pero no necesariamente arregla.\n3. Soporte publica el estado en la página de estatus para clientes.\n4. Una vez resuelto, el responsable cierra el incidente en el canal.\n\n## Postmortem\n\nTodo SEV1 y SEV2 requiere un postmortem en un máximo de 5 días hábiles. El postmortem es **sin culpables**: se buscan causas en los procesos y sistemas, no en las personas.\n",
+    "sha256": "9bb70b83bc8b758921f892d59b9f9b5262ebc5d86bd88f18b6f0fdec85f5832f",
+    "metadata": {
+      "code": "ING-PRO-003",
+      "version": "3.0",
+      "valid_from": "2025-11-01",
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Ingeniería",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "11-politica-gastos-y-viajes.pdf",
+    "path": "11-politica-gastos-y-viajes.pdf",
+    "title": "Política de gastos y viajes",
+    "content": "<!-- page: 1 -->\n\n# Política de gastos y viajes\n\n\n## Objetivo\n\nDefinir qué gastos de trabajo cubre Nubetec, sus límites y cómo se solicita su reembolso.\n\n## Aprobación del viaje\n\n- Todo viaje de trabajo debe aprobarlo tu líder directo antes de comprar boletos.\n- Los viajes internacionales requieren además la aprobación del director de área.\n- Los vuelos y hoteles se reservan preferentemente con la agencia de viajes corporativa, escribiendo a viajes@nubetec.example con al menos 10 días de anticipación.\n\n## Límites por categoría\n\n| Concepto | Límite nacional | Límite internacional |\n| --- | --- | --- |\n| Hospedaje por noche | 2,500 MXN | 180 USD |\n| Alimentos por día | 800 MXN | 70 USD |\n| Transporte local por día | 600 MXN | 50 USD |\n| Vuelos | Clase turista | Clase turista; ejecutiva solo en vuelos de más de 8 horas |\n\nNo se reembolsan bebidas alcohólicas, multas de tránsito, minibar ni gastos de acompañantes.\n\n## Cómo solicitar un reembolso\n\n1. Pide factura (CFDI) a nombre de Nubetec para cada gasto. En gastos en el extranjero basta con el recibo o ticket.\n2. Entra al portal Gastos y crea un \"Informe de gastos\" por viaje.\n3. Sube las facturas y clasifica cada una por categoría.\n4. Envía el informe en un plazo máximo de 30 días naturales después de terminado el viaje. Los informes enviados después de ese plazo no se reembolsan.\n5. Tu líder aprueba el informe. Si el total supera 20,000 MXN, también lo debe aprobar el director de área.\n6. Finanzas revisa las facturas en un máximo de 5 días hábiles.\n7. El reembolso se deposita en la siguiente quincena después de la aprobación de Finanzas, en la misma cuenta de la nómina.\n\n## Anticipos\n\nSi el viaje dura más de 3 días, puedes pedir un anticipo de hasta el 70% del gasto estimado en el portal Gastos. El anticipo se comprueba con el informe de gastos del viaje.\n\n## Tarjeta corporativa\n\nDirectores y personas de Ventas con más de 4 viajes al año pueden solicitar una tarjeta corporativa. Los gastos con tarjeta también se comprueban en el portal Gastos dentro de los 30 días.\n",
+    "sha256": "c1c46c8a0b887344c766f5c0cebed3c3b3759eb363fb67fec594bdc60e586905",
+    "metadata": {
+      "code": "FIN-POL-002",
+      "version": "3.2",
+      "valid_from": "2025-03-01",
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Finanzas",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "12-politica-licencias-y-permisos.pdf",
+    "path": "12-politica-licencias-y-permisos.pdf",
+    "title": "Política de licencias y permisos",
+    "content": "<!-- page: 1 -->\n\n# Política de licencias y permisos\n\n\n## Licencias con goce de sueldo\n\n| Tipo | Duración | Notas |\n| --- | --- | --- |\n| Maternidad | 12 semanas | Según ley; Nubetec complementa el salario al 100%. |\n| Paternidad | 4 semanas | La ley marca 5 días hábiles; Nubetec otorga 4 semanas. Se pueden tomar en los primeros 6 meses tras el nacimiento o la adopción. |\n| Adopción | 6 semanas | Para cualquier madre o padre adoptante. |\n| Matrimonio | 5 días hábiles | Una vez por relación laboral. |\n| Fallecimiento de familiar directo | 3 días hábiles | Padres, pareja, hijos y hermanos. |\n| Mudanza | 1 día hábil | Una vez al año. |\n\n## Incapacidades médicas\n\nLas incapacidades deben estar emitidas por el IMSS. Nubetec complementa el salario hasta el 100% durante los primeros 3 días de cada incapacidad por enfermedad general. Envía la incapacidad a gente@nubetec.example en un máximo de 48 horas.\n\n## Permisos sin goce de sueldo\n\nSe pueden solicitar hasta 30 días naturales al año sin goce de sueldo, con aprobación del director de área y de Recursos Humanos. Durante ese periodo se mantiene el seguro de gastos médicos mayores.\n\n## Cómo solicitar una licencia\n\n1. Entra al portal Gente > \"Solicitar ausencia\" y elige el tipo de licencia.\n2. Adjunta el documento que la respalde (acta, constancia médica, etc.) cuando aplique.\n3. Avisa a tu líder directo.\n",
+    "sha256": "15e90568f106a392f0b77a08438b5a0875c3448c4f9ce1cab7cb6d83769718fd",
+    "metadata": {
+      "code": "RH-POL-009",
+      "version": "2.0",
+      "valid_from": "2025-01-01",
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Recursos Humanos",
+      "updated_on": null,
+      "superseded": false
+    },
+    "status": "current"
+  },
+  {
+    "doc_id": "13-manual-de-onboarding.pdf",
+    "path": "13-manual-de-onboarding.pdf",
+    "title": "Manual de onboarding",
+    "content": "<!-- page: 1 -->\n\n# Manual de onboarding\n\n\n## Antes de tu primer día\n\nRecibirás un correo de gente@nubetec.example con tu fecha de ingreso, la oficina a la que debes presentarte y la lista de documentos para tu contrato: identificación oficial, CURP, RFC, número de seguridad social, comprobante de domicilio y estado de cuenta bancario.\n\n## Primer día\n\n- Llega a las 9:30 a la recepción de tu oficina. Si eres remoto, recibirás la laptop por paquetería antes de tu ingreso y el primer día será una videollamada a las 10:00.\n- Recibirás tu laptop y acceso a correo, chat, portal Gente, portal Gastos y Mesa de Ayuda de TI.\n- Configurarás la autenticación de dos factores y la VPN con el equipo de TI.\n\n## Primera semana\n\n- Sesión de bienvenida con Recursos Humanos: prestaciones, políticas y herramientas.\n- Reunión con tu líder para definir tus objetivos de los primeros 90 días.\n- Se te asignará un buddy: una persona de otro equipo que te acompañará durante tus primeros 3 meses.\n- Curso obligatorio de seguridad de la información y del código de conducta (2 horas en total, en línea).\n\n## Primeros 90 días\n\n- A los 30, 60 y 90 días tendrás una conversación de seguimiento con tu líder.\n- Al día 90 se evalúa el periodo de prueba.\n- Durante los primeros 6 meses no se puede solicitar trabajo 100% remoto, excepto si fuiste contratado como remoto desde el inicio.\n\n## Herramientas principales\n\n| Herramienta | Para qué sirve |\n| --- | --- |\n| Portal Gente | Vacaciones, licencias, recibos de nómina, datos personales |\n| Portal Gastos | Reembolsos, anticipos, apoyo de home office y capacitación |\n| Mesa de Ayuda TI | Accesos, problemas con tu equipo, software |\n| Chat corporativo | Comunicación diaria; canales #general, #anuncios e #incidentes |\n",
+    "sha256": "65dcad2fddb22142fffce77d6d00dba67b0090df53d7b63840e19614fc0c1efc",
+    "metadata": {
+      "code": null,
+      "version": "2.4",
+      "valid_from": null,
+      "valid_to": null,
+      "replaces": null,
+      "owner": "Recursos Humanos",
+      "updated_on": "2026-03-05",
+      "superseded": false
+    },
+    "status": "current"
+  }
+]
