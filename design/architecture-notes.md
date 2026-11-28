@@ -74,3 +74,11 @@ La interfaz que Spring Boot 4.1.2 invoca es `org.springframework.boot.Environmen
 
 `HeaderParser`, `DocumentAssembly` y `MarkdownLoader` están en `adapters.loaders`. `DocumentAssembly.build` es el que usará `PdfLoader` en la fase 1.3. El loader solo aplica el estado de la cabecera. El cruce entre documentos es un paso posterior, cuando el lote ya está cargado.
 
+## 1.3 — PDFBox extrae; la heurística es la de Python
+
+`PdfLineExtractor` es un `PDFTextStripper` de Apache PDFBox **3.0.5** (propiedad `pdfbox.version` del `pom.xml`). Abre el archivo con `Loader.loadPDF`. Da a cada línea texto, tamaño en puntos (`TextPosition.getFontSizeInPt`), x/y (`getXDirAdj`, `getYDirAdj`, `getWidthDirAdj`), negrita (peso ≥ 700 o el nombre de la fuente contiene `Bold`) y un índice de bloque (`writeParagraphSeparator`). `PdfNormalizer` no importa PDFBox: es `_normalize_page` de `pdf.py` (títulos 20/15 pt, viñeta `•`, tablas por columnas, unión de líneas del mismo bloque).
+
+`PagePdfDocumentReader` y Tika no entran: pierden tamaño y posición (D8).
+
+Paridad del `content` de los tres PDF del corpus: exacta. El sha256 es el de los bytes crudos y no depende del extractor.
+
