@@ -35,6 +35,9 @@ class IngestionControllerTest {
     @MockitoBean
     private IngestionService ingestionService;
 
+    @MockitoBean
+    private RagMetrics ragMetrics;
+
     @Test
     void ingestReturnsTheReport() throws Exception {
         when(ingestionService.run(false)).thenReturn(new IngestionReport(
@@ -46,6 +49,7 @@ class IngestionControllerTest {
                 .andExpect(jsonPath("$.embeddings_written").value(67))
                 .andExpect(jsonPath("$.failed[0].path").value("roto.pdf"))
                 .andExpect(jsonPath("$.failed[0].error").value("bad"));
+        verify(this.ragMetrics).ingestDocuments(13);
     }
 
     @Test

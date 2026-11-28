@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Respuesta más los fragmentos con los que se construyó. */
-public record QueryTrace(Answer answer, List<RetrievedChunk> retrieved) {
+public record QueryTrace(Answer answer, List<RetrievedChunk> retrieved, boolean gatePassed) {
 
     public QueryTrace {
         retrieved = List.copyOf(retrieved);

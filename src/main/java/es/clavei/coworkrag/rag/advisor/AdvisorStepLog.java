@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -20,14 +21,30 @@ public final class AdvisorStepLog {
     }
 
     public static void info(String requestId, String step, Map<String, Object> fields, long startNanos) {
-        log.info("{}", json(line(requestId, step, fields, startNanos, null)));
+        withStep(step, () -> log.info("{}", json(line(requestId, step, fields, startNanos, null))));
     }
 
     public static RuntimeException error(
             String requestId, String step, Map<String, Object> fields, long startNanos, RuntimeException exception) {
         RuntimeException unwrapped = unwrap(exception);
-        log.error("{}", json(line(requestId, step, fields, startNanos, unwrapped)));
+        withStep(step, () -> log.error("{}", json(line(requestId, step, fields, startNanos, unwrapped))));
         return unwrapped;
+    }
+
+    private static void withStep(String step, Runnable logLine) {
+        String previous = MDC.get("step");
+        MDC.put("step", step);
+        try {
+            logLine.run();
+        }
+        finally {
+            if (previous == null) {
+                MDC.remove("step");
+            }
+            else {
+                MDC.put("step", previous);
+            }
+        }
     }
 
     public static RuntimeException unwrap(RuntimeException exception) {

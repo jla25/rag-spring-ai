@@ -60,7 +60,7 @@ public final class RagQueryService {
 
     public QueryTrace askTraced(String question, RagRuntimeSettings settings) {
         String text = validateQuestion(question);
-        String requestId = this.requestIds.get();
+        String requestId = currentRequestId();
         ChatClientResponse response = invoke(text, settings, false, requestId);
         return toTrace(requestId, response);
     }
@@ -70,7 +70,7 @@ public final class RagQueryService {
         RagRuntimeSettings settings = promptVersion == null || promptVersion.isBlank()
                 ? this.defaults
                 : this.defaults.withPromptVersion(promptVersion.strip());
-        String requestId = this.requestIds.get();
+        String requestId = currentRequestId();
         ChatClientResponse response = invoke(text, settings, true, requestId);
         return toGenerateReport(settings, response);
     }
@@ -100,12 +100,13 @@ public final class RagQueryService {
         Map<String, Object> context = response.context();
         List<RetrievedChunk> chunks = retrieved(context);
         List<String> redactions = redactions(context);
-        if (!Boolean.TRUE.equals(context.get(QueryContextKeys.GATE_PASSED))) {
-            return new QueryTrace(notFound(requestId, redactions), chunks);
+        boolean gatePassed = Boolean.TRUE.equals(context.get(QueryContextKeys.GATE_PASSED));
+        if (!gatePassed) {
+            return new QueryTrace(notFound(requestId, redactions), chunks, false);
         }
         LlmAnswer llm = parseRequired(response);
         if (!llm.found() || llm.citedChunkIds().isEmpty()) {
-            return new QueryTrace(notFound(requestId, redactions), chunks);
+            return new QueryTrace(notFound(requestId, redactions), chunks, true);
         }
         Map<String, RetrievedChunk> byId = new LinkedHashMap<>();
         for (RetrievedChunk chunk : chunks) {
@@ -113,7 +114,7 @@ public final class RagQueryService {
         }
         List<Source> sources = llm.citedChunkIds().stream().map(id -> toSource(byId.get(id))).toList();
         Answer answer = new Answer(requestId, true, llm.answer(), sources, redactions);
-        return new QueryTrace(answer, chunks);
+        return new QueryTrace(answer, chunks, true);
     }
 
     @SuppressWarnings("unchecked")
@@ -180,6 +181,14 @@ public final class RagQueryService {
     private static List<String> redactions(Map<String, Object> context) {
         List<String> redactions = (List<String>) context.get(QueryContextKeys.REDACTIONS);
         return redactions == null ? List.of() : redactions;
+    }
+
+    private String currentRequestId() {
+        String fromMdc = MDC.get("request_id");
+        if (fromMdc != null && !fromMdc.isBlank()) {
+            return fromMdc;
+        }
+        return this.requestIds.get();
     }
 
     private static String newRequestId() {
