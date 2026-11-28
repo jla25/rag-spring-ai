@@ -114,3 +114,13 @@ El puerto de dominio es `ChunkRetriever` (`RetrievedChunk` con puntuaciones). Lo
 
 La verificación Gemini ±0,01 de la fila 2.1 no corre en `docker compose run --rm test`: la ingesta automatizada sigue en `fake` (S3). El pipeline usa `FakeEmbeddingModel`.
 
+## 2.2 — Prompts, advisors y POST /ask
+
+La consulta la orquesta `ChatClient` con advisors propios (`es.clavei.coworkrag.rag.advisor`). No se usa `RetrievalAugmentationAdvisor`: el umbral tiene que cortar la cadena sin llamar al modelo, y `BaseAdvisor` de Spring AI 2.0.2 siempre llama a `nextCall`. `RelevanceGateAdvisor` implementa `CallAdvisor` y, si no pasa, no sigue.
+
+`StructuredOutputValidationAdvisor` valida un JSON Schema en snake_case (`cited_chunk_ids`, el de `prompts/answer_v*.md`). `maxRepeatAttempts(1)` son dos intentos; si siguen inválidos el advisor no lanza, y `RagQueryService` lo convierte en `InvalidLlmOutputException` (502). El `LlmAnswer` del dominio no lleva Jackson.
+
+`FilePromptRepository` lee `prompts/<nombre>_<versión>.md`. Los placeholders son `{{context}}` / `{{question}}` (los ficheros no se reescriben). En 2.2 el `PrivacyGuard` es `NoopPrivacyGuard`; el regex va en 2.3.
+
+Las preguntas 4, 13 y 15 con Gemini no corren en `docker compose run --rm test` (perfil `fake`).
+

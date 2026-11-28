@@ -4,20 +4,29 @@ import es.clavei.coworkrag.adapters.chunking.SectionChunker;
 import es.clavei.coworkrag.adapters.embedding.ProfileEmbedder;
 import es.clavei.coworkrag.adapters.loaders.MarkdownLoader;
 import es.clavei.coworkrag.adapters.loaders.PdfLoader;
+import es.clavei.coworkrag.adapters.privacy.NoopPrivacyGuard;
+import es.clavei.coworkrag.adapters.prompts.FilePromptRepository;
 import es.clavei.coworkrag.adapters.retrieval.HybridDocumentRetriever;
 import es.clavei.coworkrag.adapters.retrieval.VectorDocumentRetriever;
 import es.clavei.coworkrag.adapters.store.JdbcChunkStore;
 import es.clavei.coworkrag.application.IngestionService;
+import es.clavei.coworkrag.application.RagQueryService;
+import es.clavei.coworkrag.application.RagRuntimeSettings;
 import es.clavei.coworkrag.application.RetrievalService;
 import es.clavei.coworkrag.domain.port.ChunkStore;
 import es.clavei.coworkrag.domain.port.Chunker;
 import es.clavei.coworkrag.domain.port.DocumentEmbedder;
 import es.clavei.coworkrag.domain.port.DocumentLoader;
+import es.clavei.coworkrag.domain.port.PrivacyGuard;
+import es.clavei.coworkrag.domain.port.PromptRepository;
+import es.clavei.coworkrag.rag.advisor.RagChatClients;
 
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -127,5 +136,44 @@ public class RagConfiguration {
                 properties.retrieval().topK(),
                 properties.embedding().similarityThreshold(),
                 properties.api().maxQuestionChars());
+    }
+
+    @Bean
+    FilePromptRepository filePromptRepository(RagProperties properties) {
+        return new FilePromptRepository(Path.of(properties.promptsPath()));
+    }
+
+    @Bean
+    NoopPrivacyGuard noopPrivacyGuard() {
+        return new NoopPrivacyGuard();
+    }
+
+    @Bean
+    ChatClient ragChatClient(
+            ChatModel chatModel,
+            PrivacyGuard privacyGuard,
+            VectorDocumentRetriever vectorDocumentRetriever,
+            HybridDocumentRetriever hybridDocumentRetriever,
+            PromptRepository promptRepository) {
+        return RagChatClients.create(
+                chatModel,
+                privacyGuard,
+                false,
+                vectorDocumentRetriever,
+                hybridDocumentRetriever,
+                promptRepository);
+    }
+
+    @Bean
+    RagQueryService ragQueryService(
+            ChatClient ragChatClient, PromptRepository promptRepository, RagProperties properties) {
+        String mode = properties.retrieval().mode().name().toLowerCase(Locale.ROOT);
+        RagRuntimeSettings settings = new RagRuntimeSettings(
+                properties.generation().promptVersion(),
+                mode,
+                properties.retrieval().topK(),
+                properties.embedding().similarityThreshold());
+        return new RagQueryService(
+                ragChatClient, promptRepository, settings, properties.api().maxQuestionChars());
     }
 }
