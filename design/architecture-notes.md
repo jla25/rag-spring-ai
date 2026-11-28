@@ -82,3 +82,9 @@ La interfaz que Spring Boot 4.1.2 invoca es `org.springframework.boot.Environmen
 
 Paridad del `content` de los tres PDF del corpus: exacta. El sha256 es el de los bytes crudos y no depende del extractor.
 
+## 1.4 — Tokens ≈ palabras × 1,3
+
+`SectionChunker.estimateTokens` replica `estimate_tokens` de Python: `ceil(palabras × 1,3)`, con el `split` que parte por cualquier blanco. No se usa el tokenizador del modelo ni un `TokenCountEstimator` de Spring AI: la paridad con `chunks.json` depende de esta cifra.
+
+`maxTokens` y `overlapTokens` entran por constructor. El bean y `RagProperties.chunking` se cablean en la fase 1.6.
+
