@@ -106,3 +106,11 @@ Un documento con el mismo SHA-256 no se vuelve a trocear; si el perfil activo no
 
 `@WebMvcTest` vive en `spring-boot-starter-webmvc-test`. En Boot 4.1.2 ya no entra con `spring-boot-starter-test` (módulo partido, igual que ArchUnit en 0.4). Scope `test`.
 
+## 2.1 — Recuperación, RRF y DocumentRetriever
+
+`spring-ai-rag` 2.0.2 entra por `DocumentRetriever` y `Query`. No se usa `VectorStoreDocumentRetriever` (habla con `VectorStore`; el almacén es `JdbcChunkStore`) ni `RetrievalAugmentationAdvisor` (fase 2.2).
+
+El puerto de dominio es `ChunkRetriever` (`RetrievedChunk` con puntuaciones). Los adaptadores implementan también `DocumentRetriever` para los advisors. RRF es el de Python: `1/(k+rank)`, empate por `chunk_id`. Paridad: `rrf-cases.json`.
+
+La verificación Gemini ±0,01 de la fila 2.1 no corre en `docker compose run --rm test`: la ingesta automatizada sigue en `fake` (S3). El pipeline usa `FakeEmbeddingModel`.
+
