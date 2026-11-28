@@ -134,3 +134,7 @@ Mismos patrones, orden y Luhn que `nubetec-rag-qa` `regex_guard.py`. En Java, CU
 
 `evaluation` carga `eval/datasets/*.json` (sin reescribirlos) y puntúa como `metrics.py` / `runner.py`: prefijos de documento, subcadenas planas, recuperación una vez con la pregunta ya enmascarada, N repeticiones de `askTraced`. Un `RagException` no detiene el conjunto. `summarize` usa los mismos denominadores que Python (un miss de recuperación entra en el MRR como 0; un error cuenta en el total y no en los aciertos de `found`/`content`). El juez y la API quedan para 3.2 y 3.3.
 
+## 3.2 — Juez de fidelidad
+
+`FaithfulnessJudge` está en `evaluation` e implementa `Evaluator`. El `ChatClient` del juez no lleva los advisors de la consulta. La puntuación es `respaldadas / total` en código (`EvalRunner.round`). En Spring AI 2.0.2, `ChatClientRequestSpec.options` recibe el `ChatOptions.Builder` (`ChatOptions.builder().model(...)`), no el objeto ya construido. Solo se pone si `rag.eval.judge-model` no está en blanco; si lo está, se usa el modelo de chat y `selfEvaluation()` es verdadero. El texto «autoevaluación» del informe es de la fase 3.3. No se usa `FactCheckingEvaluator`. La pregunta 4 con Gemini y `answer_v2` no corre en `docker compose run --rm test` (perfil `fake`).
+
