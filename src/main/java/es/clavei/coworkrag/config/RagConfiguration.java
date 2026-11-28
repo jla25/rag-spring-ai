@@ -4,8 +4,11 @@ import es.clavei.coworkrag.adapters.chunking.SectionChunker;
 import es.clavei.coworkrag.adapters.embedding.ProfileEmbedder;
 import es.clavei.coworkrag.adapters.loaders.MarkdownLoader;
 import es.clavei.coworkrag.adapters.loaders.PdfLoader;
+import es.clavei.coworkrag.adapters.retrieval.HybridDocumentRetriever;
+import es.clavei.coworkrag.adapters.retrieval.VectorDocumentRetriever;
 import es.clavei.coworkrag.adapters.store.JdbcChunkStore;
 import es.clavei.coworkrag.application.IngestionService;
+import es.clavei.coworkrag.application.RetrievalService;
 import es.clavei.coworkrag.domain.port.ChunkStore;
 import es.clavei.coworkrag.domain.port.Chunker;
 import es.clavei.coworkrag.domain.port.DocumentEmbedder;
@@ -13,6 +16,7 @@ import es.clavei.coworkrag.domain.port.DocumentLoader;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -87,5 +91,41 @@ public class RagConfiguration {
             ChunkStore store,
             RagProperties properties) {
         return new IngestionService(loaders, chunker, embedder, store, Path.of(properties.docsPath()));
+    }
+
+    @Bean
+    VectorDocumentRetriever vectorDocumentRetriever(
+            DocumentEmbedder embedder, ChunkStore store, RagProperties properties) {
+        return new VectorDocumentRetriever(
+                embedder,
+                store,
+                properties.retrieval().includeObsolete(),
+                properties.retrieval().topK());
+    }
+
+    @Bean
+    HybridDocumentRetriever hybridDocumentRetriever(
+            DocumentEmbedder embedder, ChunkStore store, RagProperties properties) {
+        return new HybridDocumentRetriever(
+                embedder,
+                store,
+                properties.retrieval().includeObsolete(),
+                properties.retrieval().rrfK(),
+                properties.retrieval().topK());
+    }
+
+    @Bean
+    RetrievalService retrievalService(
+            VectorDocumentRetriever vectorDocumentRetriever,
+            HybridDocumentRetriever hybridDocumentRetriever,
+            RagProperties properties) {
+        String mode = properties.retrieval().mode().name().toLowerCase(Locale.ROOT);
+        return new RetrievalService(
+                vectorDocumentRetriever,
+                hybridDocumentRetriever,
+                mode,
+                properties.retrieval().topK(),
+                properties.embedding().similarityThreshold(),
+                properties.api().maxQuestionChars());
     }
 }
