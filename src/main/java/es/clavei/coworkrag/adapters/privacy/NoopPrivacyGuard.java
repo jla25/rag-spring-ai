@@ -5,7 +5,7 @@ import es.clavei.coworkrag.domain.port.PrivacyGuard;
 
 import java.util.List;
 
-/** No enmascara. El regex de privacidad llega en la fase 2.3. */
+/** No enmascara. Solo con {@code rag.privacy.enabled=false} (experimentos, nunca producción). */
 public final class NoopPrivacyGuard implements PrivacyGuard {
 
     @Override

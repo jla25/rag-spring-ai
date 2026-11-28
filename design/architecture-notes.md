@@ -124,3 +124,9 @@ La consulta la orquesta `ChatClient` con advisors propios (`es.clavei.coworkrag.
 
 Las preguntas 4, 13 y 15 con Gemini no corren en `docker compose run --rm test` (perfil `fake`).
 
+## 2.3 — RegexPrivacyGuard
+
+Mismos patrones, orden y Luhn que `nubetec-rag-qa` `regex_guard.py`. En Java, CURP/RFC llevan `CASE_INSENSITIVE | UNICODE_CASE` y el número, CURP y RFC llevan `UNICODE_CHARACTER_CLASS` para que `\w` y `\b` coincidan con Python 3.
+
+`PrivacyGuards.create(rag.privacy.enabled)` elige Regex o Noop. `PrivacyAdvisor` registra la pregunta solo si el filtro está activo, y ya enmascarada. `RetrievalService` también enmascara antes de embeber (`POST /debug/retrieve`). El corpus no se enmascara.
+

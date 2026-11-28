@@ -10,6 +10,8 @@ import es.clavei.coworkrag.domain.model.Source;
 
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -107,6 +109,26 @@ class AskControllerTest {
         this.mockMvc.perform(post("/api/v1/ask").contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"q\"}"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.detail").value("Gemini LLM timed out"));
+    }
+
+    @Test
+    void askReportsRedactionsButNeverTheValues() throws Exception {
+        when(this.ragQueryService.ask(eq("Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?")))
+                .thenReturn(new Answer(
+                        "c".repeat(32),
+                        true,
+                        "Los días 15 y último de cada mes.",
+                        List.of(),
+                        List.of("RFC")));
+        String body = this.mockMvc.perform(post("/api/v1/ask")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\":\"Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.redactions[0]").value("RFC"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(body).doesNotContain("GODE561231GR8");
     }
 
     @Test

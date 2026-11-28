@@ -12,7 +12,7 @@ import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
 
-/** Primer paso: enmascara la pregunta. En 2.2 el guard es no-op. */
+/** Primer paso: enmascara la pregunta. A partir de aquí solo viaja el texto enmascarado. */
 public final class PrivacyAdvisor implements CallAdvisor {
 
     private final PrivacyGuard privacy;

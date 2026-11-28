@@ -7,6 +7,8 @@ import es.clavei.coworkrag.adapters.fake.FakeEmbeddingModel;
 import es.clavei.coworkrag.adapters.loaders.MarkdownLoader;
 import es.clavei.coworkrag.adapters.loaders.PdfLoader;
 import es.clavei.coworkrag.adapters.privacy.NoopPrivacyGuard;
+import es.clavei.coworkrag.adapters.privacy.RegexPrivacyGuard;
+import es.clavei.coworkrag.domain.port.PrivacyGuard;
 import es.clavei.coworkrag.adapters.prompts.FilePromptRepository;
 import es.clavei.coworkrag.adapters.retrieval.VectorDocumentRetriever;
 import es.clavei.coworkrag.adapters.store.JdbcChunkStore;
@@ -78,7 +80,21 @@ class QueryPipelineTest {
         assertThat(llm.callCount()).isZero();
     }
 
+    @Test
+    void questionWithRfcIsMaskedEndToEnd() {
+        FakeChatModel llm = new FakeChatModel();
+        Answer answer = queryService(llm, 0.0, new RegexPrivacyGuard(), true)
+                .ask("Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?");
+        assertThat(answer.redactions()).containsExactly("RFC");
+        assertThat(llm.prompts().getFirst()).doesNotContain("GODE561231GR8");
+    }
+
     private static RagQueryService queryService(FakeChatModel llm, double threshold) {
+        return queryService(llm, threshold, new NoopPrivacyGuard(), false);
+    }
+
+    private static RagQueryService queryService(
+            FakeChatModel llm, double threshold, PrivacyGuard privacy, boolean logQuestion) {
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl(POSTGRES.getJdbcUrl());
         config.setUsername(POSTGRES.getUsername());
@@ -100,7 +116,7 @@ class QueryPipelineTest {
         VectorDocumentRetriever retriever = new VectorDocumentRetriever(embedder, store, false, 5);
         PromptRepository prompts = new FilePromptRepository(Path.of("prompts"));
         return new RagQueryService(
-                RagChatClients.create(llm, new NoopPrivacyGuard(), false, retriever, retriever, prompts),
+                RagChatClients.create(llm, privacy, logQuestion, retriever, retriever, prompts),
                 prompts,
                 new RagRuntimeSettings("v3", "vector", 5, threshold),
                 1000);

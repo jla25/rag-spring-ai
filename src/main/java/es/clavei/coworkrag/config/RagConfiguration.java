@@ -4,7 +4,7 @@ import es.clavei.coworkrag.adapters.chunking.SectionChunker;
 import es.clavei.coworkrag.adapters.embedding.ProfileEmbedder;
 import es.clavei.coworkrag.adapters.loaders.MarkdownLoader;
 import es.clavei.coworkrag.adapters.loaders.PdfLoader;
-import es.clavei.coworkrag.adapters.privacy.NoopPrivacyGuard;
+import es.clavei.coworkrag.adapters.privacy.PrivacyGuards;
 import es.clavei.coworkrag.adapters.prompts.FilePromptRepository;
 import es.clavei.coworkrag.adapters.retrieval.HybridDocumentRetriever;
 import es.clavei.coworkrag.adapters.retrieval.VectorDocumentRetriever;
@@ -135,7 +135,8 @@ public class RagConfiguration {
                 mode,
                 properties.retrieval().topK(),
                 properties.embedding().similarityThreshold(),
-                properties.api().maxQuestionChars());
+                properties.api().maxQuestionChars(),
+                privacyGuard(properties));
     }
 
     @Bean
@@ -144,8 +145,8 @@ public class RagConfiguration {
     }
 
     @Bean
-    NoopPrivacyGuard noopPrivacyGuard() {
-        return new NoopPrivacyGuard();
+    PrivacyGuard privacyGuard(RagProperties properties) {
+        return PrivacyGuards.create(properties.privacy().enabled());
     }
 
     @Bean
@@ -154,11 +155,12 @@ public class RagConfiguration {
             PrivacyGuard privacyGuard,
             VectorDocumentRetriever vectorDocumentRetriever,
             HybridDocumentRetriever hybridDocumentRetriever,
-            PromptRepository promptRepository) {
+            PromptRepository promptRepository,
+            RagProperties properties) {
         return RagChatClients.create(
                 chatModel,
                 privacyGuard,
-                false,
+                properties.privacy().enabled(),
                 vectorDocumentRetriever,
                 hybridDocumentRetriever,
                 promptRepository);
