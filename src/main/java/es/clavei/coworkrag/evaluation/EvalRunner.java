@@ -4,6 +4,7 @@ import es.clavei.coworkrag.application.QueryTrace;
 import es.clavei.coworkrag.application.RagQueryService;
 import es.clavei.coworkrag.domain.error.RagException;
 import es.clavei.coworkrag.domain.model.Answer;
+import es.clavei.coworkrag.domain.model.FaithfulnessVerdict;
 import es.clavei.coworkrag.domain.model.RetrievedChunk;
 import es.clavei.coworkrag.domain.port.ChunkRetriever;
 import es.clavei.coworkrag.domain.port.PrivacyGuard;
@@ -35,9 +36,19 @@ public final class EvalRunner {
     private final int topK;
     private final DoubleConsumer sleep;
     private final DoubleSupplier clock;
+    private final FaithfulnessJudge judge;
 
     public EvalRunner(PrivacyGuard privacy, ChunkRetriever retriever, RagQueryService query, int topK) {
-        this(privacy, retriever, query, topK, EvalRunner::sleepSeconds, EvalRunner::nowSeconds);
+        this(privacy, retriever, query, topK, EvalRunner::sleepSeconds, EvalRunner::nowSeconds, null);
+    }
+
+    public EvalRunner(
+            PrivacyGuard privacy,
+            ChunkRetriever retriever,
+            RagQueryService query,
+            int topK,
+            FaithfulnessJudge judge) {
+        this(privacy, retriever, query, topK, EvalRunner::sleepSeconds, EvalRunner::nowSeconds, judge);
     }
 
     public EvalRunner(
@@ -47,12 +58,24 @@ public final class EvalRunner {
             int topK,
             DoubleConsumer sleep,
             DoubleSupplier clock) {
+        this(privacy, retriever, query, topK, sleep, clock, null);
+    }
+
+    public EvalRunner(
+            PrivacyGuard privacy,
+            ChunkRetriever retriever,
+            RagQueryService query,
+            int topK,
+            DoubleConsumer sleep,
+            DoubleSupplier clock,
+            FaithfulnessJudge judge) {
         this.privacy = privacy;
         this.retriever = retriever;
         this.query = query;
         this.topK = topK;
         this.sleep = sleep;
         this.clock = clock;
+        this.judge = judge;
     }
 
     public Map<String, Object> run(List<EvalQuestion> questions, int repeats) {
@@ -111,18 +134,9 @@ public final class EvalRunner {
     }
 
     private Map<String, Object> runOnce(EvalQuestion question) {
+        QueryTrace trace;
         try {
-            QueryTrace trace = this.query.askTraced(question.question());
-            Answer answer = trace.answer();
-            Map<String, Boolean> checks = Metrics.checkAnswer(question, answer);
-            Map<String, Object> run = new LinkedHashMap<>();
-            run.put("found", answer.found());
-            run.put("answer", answer.answer());
-            run.put("source_docs", answer.sources().stream().map(source -> source.docId()).toList());
-            run.put("redactions", answer.redactions());
-            run.put("checks", checks);
-            run.put("passed", checks.values().stream().allMatch(Boolean::booleanValue));
-            return run;
+            trace = this.query.askTraced(question.question());
         }
         catch (RagException exception) {
             Map<String, Object> run = new LinkedHashMap<>();
@@ -130,6 +144,35 @@ public final class EvalRunner {
             run.put("passed", false);
             return run;
         }
+        Answer answer = trace.answer();
+        Map<String, Boolean> checks = Metrics.checkAnswer(question, answer);
+        Map<String, Object> run = new LinkedHashMap<>();
+        run.put("found", answer.found());
+        run.put("answer", answer.answer());
+        run.put("source_docs", answer.sources().stream().map(source -> source.docId()).toList());
+        run.put("redactions", answer.redactions());
+        run.put("checks", checks);
+        run.put("passed", checks.values().stream().allMatch(Boolean::booleanValue));
+        if (this.judge != null && answer.found()) {
+            try {
+                FaithfulnessVerdict verdict = this.judge.judge(answer.answer(), trace.citedChunks());
+                run.put("faithfulness", verdictMap(verdict));
+            }
+            catch (RagException exception) {
+                Map<String, Object> error = new LinkedHashMap<>();
+                error.put("error", exception.getClass().getSimpleName() + ": " + exception.getMessage());
+                run.put("faithfulness", error);
+            }
+        }
+        return run;
+    }
+
+    private static Map<String, Object> verdictMap(FaithfulnessVerdict verdict) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("score", verdict.score());
+        map.put("claims_total", verdict.claimsTotal());
+        map.put("unsupported_claims", verdict.unsupportedClaims());
+        return map;
     }
 
     public static Map<String, Object> summarize(List<Map<String, Object>> results) {

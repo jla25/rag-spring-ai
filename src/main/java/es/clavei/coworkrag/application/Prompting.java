@@ -54,4 +54,10 @@ public final class Prompting {
         String text = question == null ? "" : question.strip();
         return fillTemplate(template, Map.of("context", formatContext(chunks), "question", text));
     }
+
+    /** Prompt del juez: fragmentos citados y la respuesta a comprobar. */
+    public static String buildJudgePrompt(String template, String answer, List<RetrievedChunk> sources) {
+        String text = answer == null ? "" : answer.strip();
+        return fillTemplate(template, Map.of("sources", formatContext(sources), "answer", text));
+    }
 }
