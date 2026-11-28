@@ -1,10 +1,91 @@
 package es.clavei.coworkrag.config;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
+import es.clavei.coworkrag.adapters.chunking.SectionChunker;
+import es.clavei.coworkrag.adapters.embedding.ProfileEmbedder;
+import es.clavei.coworkrag.adapters.loaders.MarkdownLoader;
+import es.clavei.coworkrag.adapters.loaders.PdfLoader;
+import es.clavei.coworkrag.adapters.store.JdbcChunkStore;
+import es.clavei.coworkrag.application.IngestionService;
+import es.clavei.coworkrag.domain.port.ChunkStore;
+import es.clavei.coworkrag.domain.port.Chunker;
+import es.clavei.coworkrag.domain.port.DocumentEmbedder;
+import es.clavei.coworkrag.domain.port.DocumentLoader;
 
-/** Registra {@link RagProperties}. */
+import java.nio.file.Path;
+import java.util.List;
+
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** Registra {@link RagProperties} y los beans de ingesta. */
 @Configuration
 @EnableConfigurationProperties(RagProperties.class)
 public class RagConfiguration {
+
+    @Bean
+    MarkdownLoader markdownLoader() {
+        return new MarkdownLoader(null);
+    }
+
+    @Bean
+    PdfLoader pdfLoader() {
+        return new PdfLoader(null);
+    }
+
+    @Bean
+    SectionChunker sectionChunker(RagProperties properties) {
+        return new SectionChunker(properties.chunking().maxTokens(), properties.chunking().overlapTokens());
+    }
+
+    @Bean
+    JdbcChunkStore jdbcChunkStore(
+            JdbcClient jdbc,
+            PlatformTransactionManager transactionManager,
+            RagProperties properties,
+            Environment environment) {
+        int dimension = properties.embedding().dimension();
+        String provider;
+        String model;
+        if (environment.matchesProfiles("fake")) {
+            provider = "fake";
+            model = "bag-of-words";
+        } else if ("google-genai".equals(environment.getProperty("spring.ai.model.embedding.text"))) {
+            provider = "google-genai";
+            model = environment.getProperty(
+                    "spring.ai.google.genai.embedding.text.model", "gemini-embedding-001");
+        } else if ("openai".equals(environment.getProperty("spring.ai.model.embedding"))) {
+            provider = "openai";
+            model = environment.getProperty("spring.ai.openai.embedding.model", "unknown");
+        } else if ("ollama".equals(environment.getProperty("spring.ai.model.embedding"))) {
+            provider = "ollama";
+            model = environment.getProperty("spring.ai.ollama.embedding.model", "unknown");
+        } else {
+            provider = "unknown";
+            model = "unknown";
+        }
+        String profileId = provider + ":" + model + ":" + dimension;
+        return new JdbcChunkStore(
+                jdbc, new TransactionTemplate(transactionManager), profileId, provider, model, dimension);
+    }
+
+    @Bean
+    ProfileEmbedder profileEmbedder(EmbeddingModel embeddingModel, RagProperties properties) {
+        return new ProfileEmbedder(embeddingModel, properties.embedding().dimension());
+    }
+
+    @Bean
+    IngestionService ingestionService(
+            List<DocumentLoader> loaders,
+            Chunker chunker,
+            DocumentEmbedder embedder,
+            ChunkStore store,
+            RagProperties properties) {
+        return new IngestionService(loaders, chunker, embedder, store, Path.of(properties.docsPath()));
+    }
 }

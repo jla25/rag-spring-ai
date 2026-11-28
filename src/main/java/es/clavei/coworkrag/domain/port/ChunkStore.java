@@ -3,6 +3,7 @@ package es.clavei.coworkrag.domain.port;
 import es.clavei.coworkrag.domain.model.Chunk;
 import es.clavei.coworkrag.domain.model.Document;
 import es.clavei.coworkrag.domain.model.DocumentStatus;
+import es.clavei.coworkrag.domain.model.IndexedDocument;
 import es.clavei.coworkrag.domain.model.RetrievedChunk;
 
 import java.util.List;
@@ -22,4 +23,10 @@ public interface ChunkStore {
     List<RetrievedChunk> searchVector(float[] embedding, int topK, boolean includeObsolete);
 
     List<RetrievedChunk> searchText(String query, int topK, boolean includeObsolete);
+
+    List<IndexedDocument> listDocuments();
+
+    List<Chunk> chunksMissingEmbeddings(String docId);
+
+    int saveEmbeddings(List<Chunk> chunks, List<float[]> embeddings);
 }

@@ -6,6 +6,7 @@ import es.clavei.coworkrag.domain.model.Chunk;
 import es.clavei.coworkrag.domain.model.Document;
 import es.clavei.coworkrag.domain.model.DocumentMetadata;
 import es.clavei.coworkrag.domain.model.DocumentStatus;
+import es.clavei.coworkrag.domain.model.IndexedDocument;
 import es.clavei.coworkrag.domain.model.RetrievedChunk;
 import es.clavei.coworkrag.domain.port.ChunkStore;
 
@@ -256,6 +257,58 @@ class JdbcChunkStoreTest {
         store.deleteDocument("a.md");
         int remaining = jdbc.sql("SELECT COUNT(*) FROM chunk_embeddings").query(Integer.class).single();
         assertThat(remaining).isZero();
+    }
+
+    @Test
+    void listDocumentsOrdersByDocIdAndOmitsContent() {
+        store.upsertDocument(makeDocument("b.md"), List.of(makeChunk("b.md", 0, "uno")), List.of(axis(0)));
+        store.upsertDocument(makeDocument("a.md"), List.of(makeChunk("a.md", 0, "dos")), List.of(axis(1)));
+        List<IndexedDocument> listed = store.listDocuments();
+        assertThat(listed).extracting(IndexedDocument::docId).containsExactly("a.md", "b.md");
+        assertThat(listed.get(0).title()).isEqualTo("Título a.md");
+        assertThat(listed.get(0).sha256()).isEqualTo("h1");
+        assertThat(listed.get(0).path()).isEqualTo("/app/docs/a.md");
+        assertThat(listed.get(0).status()).isEqualTo(DocumentStatus.CURRENT);
+        assertThat(listed.get(0).metadata().code()).isEqualTo("RH-POL-001");
+        assertThat(listed.get(0).metadata().owner()).isEqualTo("Recursos Humanos");
+    }
+
+    @Test
+    void chunksMissingEmbeddingsAreThoseWithoutThisProfile() {
+        List<Chunk> chunks = List.of(makeChunk("a.md", 0, "uno"), makeChunk("a.md", 1, "dos"));
+        store.upsertDocument(makeDocument("a.md"), chunks, List.of(axis(0), axis(1)));
+        assertThat(store.chunksMissingEmbeddings("a.md")).isEmpty();
+        JdbcChunkStore other = storeFor("test:other:8");
+        assertThat(other.chunksMissingEmbeddings("a.md"))
+                .extracting(Chunk::chunkId)
+                .containsExactly("a.md#0", "a.md#1");
+    }
+
+    @Test
+    void saveEmbeddingsWritesOnlyTheMissingVectors() {
+        List<Chunk> chunks = List.of(makeChunk("a.md", 0, "uno"), makeChunk("a.md", 1, "dos"));
+        store.upsertDocument(makeDocument("a.md"), chunks, List.of(axis(0), axis(1)));
+        jdbc.sql("DELETE FROM chunk_embeddings WHERE chunk_id = ? AND profile_id = ?")
+                .param("a.md#1")
+                .param("test:fake:8")
+                .update();
+        assertThat(store.chunksMissingEmbeddings("a.md")).extracting(Chunk::chunkId).containsExactly("a.md#1");
+        int written = store.saveEmbeddings(List.of(makeChunk("a.md", 1, "dos")), List.of(axis(1)));
+        assertThat(written).isEqualTo(1);
+        assertThat(store.chunksMissingEmbeddings("a.md")).isEmpty();
+        assertThat(store.searchVector(axis(1), 5, true))
+                .extracting(result -> result.chunk().chunkId())
+                .contains("a.md#1");
+    }
+
+    @Test
+    void saveEmbeddingsRejectsMismatchedSizes() {
+        Chunk chunk = makeChunk("a.md", 0, "uno");
+        store.upsertDocument(makeDocument("a.md"), List.of(chunk), List.of(axis(0)));
+        assertThatThrownBy(() -> store.saveEmbeddings(List.of(chunk), List.of()))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> store.saveEmbeddings(List.of(chunk), List.of(new float[] {1.0f})))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private static JdbcChunkStore storeFor(String profileId) {
