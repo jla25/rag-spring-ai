@@ -176,3 +176,7 @@ S5: el chat de `anthropic` usa embeddings de Gemini (`google-genai` / `gemini-em
 
 S6: no hay registro remoto; la imagen se etiqueta en local `cowork-rag-poc:0.1.0-SNAPSHOT` y `:latest`. `compose.server.yaml` no construye: usa esa imagen. Volumen `pgdata_server`, Postgres sin puertos. S7: `X-API-Key` basta; vacía solo en desarrollo. Compose de servidor exige `API_KEY`. El filtro cubre `/api/**`; health y Swagger no.
 
+## 4.3 — Documentación final
+
+`README.md` y `ARCHITECTURE.md` citan las métricas de `eval/results/` (Gemini 0.963 / 0.944 / 0.861, umbral 0.586, Anthropic 0.969). No se volvió a evaluar. OpenAI y Ollama siguen sin informe. La fidelidad lexical y conditions permanece por debajo del criterio de §14.3.
+
