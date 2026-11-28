@@ -55,7 +55,7 @@ public final class RetrievalService {
         return new RetrievalReport(chunks, best, similarityThreshold, passed, masked.redactions());
     }
 
-    private ChunkRetriever retriever(String mode) {
+    public ChunkRetriever retriever(String mode) {
         String effective = (mode == null || mode.isBlank()) ? defaultMode : mode.strip().toLowerCase(Locale.ROOT);
         if ("vector".equals(effective)) {
             return vectorRetriever;

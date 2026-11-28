@@ -2,6 +2,7 @@ package es.clavei.coworkrag.evaluation;
 
 import es.clavei.coworkrag.application.QueryTrace;
 import es.clavei.coworkrag.application.RagQueryService;
+import es.clavei.coworkrag.application.RagRuntimeSettings;
 import es.clavei.coworkrag.domain.error.RagException;
 import es.clavei.coworkrag.domain.model.Answer;
 import es.clavei.coworkrag.domain.model.FaithfulnessVerdict;
@@ -23,6 +24,7 @@ import java.util.TreeSet;
 import java.util.function.BiPredicate;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
+import java.util.function.IntConsumer;
 
 /**
  * Evalúa un sistema ya configurado contra un conjunto. La recuperación se mide una vez;
@@ -37,9 +39,10 @@ public final class EvalRunner {
     private final DoubleConsumer sleep;
     private final DoubleSupplier clock;
     private final FaithfulnessJudge judge;
+    private final RagRuntimeSettings settings;
 
     public EvalRunner(PrivacyGuard privacy, ChunkRetriever retriever, RagQueryService query, int topK) {
-        this(privacy, retriever, query, topK, EvalRunner::sleepSeconds, EvalRunner::nowSeconds, null);
+        this(privacy, retriever, query, topK, EvalRunner::sleepSeconds, EvalRunner::nowSeconds, null, null);
     }
 
     public EvalRunner(
@@ -48,7 +51,17 @@ public final class EvalRunner {
             RagQueryService query,
             int topK,
             FaithfulnessJudge judge) {
-        this(privacy, retriever, query, topK, EvalRunner::sleepSeconds, EvalRunner::nowSeconds, judge);
+        this(privacy, retriever, query, topK, EvalRunner::sleepSeconds, EvalRunner::nowSeconds, judge, null);
+    }
+
+    public EvalRunner(
+            PrivacyGuard privacy,
+            ChunkRetriever retriever,
+            RagQueryService query,
+            int topK,
+            FaithfulnessJudge judge,
+            RagRuntimeSettings settings) {
+        this(privacy, retriever, query, topK, EvalRunner::sleepSeconds, EvalRunner::nowSeconds, judge, settings);
     }
 
     public EvalRunner(
@@ -58,7 +71,7 @@ public final class EvalRunner {
             int topK,
             DoubleConsumer sleep,
             DoubleSupplier clock) {
-        this(privacy, retriever, query, topK, sleep, clock, null);
+        this(privacy, retriever, query, topK, sleep, clock, null, null);
     }
 
     public EvalRunner(
@@ -69,6 +82,18 @@ public final class EvalRunner {
             DoubleConsumer sleep,
             DoubleSupplier clock,
             FaithfulnessJudge judge) {
+        this(privacy, retriever, query, topK, sleep, clock, judge, null);
+    }
+
+    public EvalRunner(
+            PrivacyGuard privacy,
+            ChunkRetriever retriever,
+            RagQueryService query,
+            int topK,
+            DoubleConsumer sleep,
+            DoubleSupplier clock,
+            FaithfulnessJudge judge,
+            RagRuntimeSettings settings) {
         this.privacy = privacy;
         this.retriever = retriever;
         this.query = query;
@@ -76,6 +101,7 @@ public final class EvalRunner {
         this.sleep = sleep;
         this.clock = clock;
         this.judge = judge;
+        this.settings = settings;
     }
 
     public Map<String, Object> run(List<EvalQuestion> questions, int repeats) {
@@ -83,6 +109,11 @@ public final class EvalRunner {
     }
 
     public Map<String, Object> run(List<EvalQuestion> questions, int repeats, double delaySeconds) {
+        return run(questions, repeats, delaySeconds, null);
+    }
+
+    public Map<String, Object> run(
+            List<EvalQuestion> questions, int repeats, double delaySeconds, IntConsumer afterQuestion) {
         List<Map<String, Object>> results = new ArrayList<>();
         for (EvalQuestion question : questions) {
             double start = this.clock.getAsDouble();
@@ -120,6 +151,9 @@ public final class EvalRunner {
             result.put("pass_rate", passRate);
             result.put("stable", Set.copyOf(passed).size() <= 1);
             results.add(result);
+            if (afterQuestion != null) {
+                afterQuestion.accept(results.size());
+            }
         }
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("created_at", OffsetDateTime.now(ZoneOffset.UTC)
@@ -136,7 +170,9 @@ public final class EvalRunner {
     private Map<String, Object> runOnce(EvalQuestion question) {
         QueryTrace trace;
         try {
-            trace = this.query.askTraced(question.question());
+            trace = this.settings == null
+                    ? this.query.askTraced(question.question())
+                    : this.query.askTraced(question.question(), this.settings);
         }
         catch (RagException exception) {
             Map<String, Object> run = new LinkedHashMap<>();

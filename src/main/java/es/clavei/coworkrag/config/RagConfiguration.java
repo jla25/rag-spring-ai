@@ -9,6 +9,9 @@ import es.clavei.coworkrag.adapters.prompts.FilePromptRepository;
 import es.clavei.coworkrag.adapters.retrieval.HybridDocumentRetriever;
 import es.clavei.coworkrag.adapters.retrieval.VectorDocumentRetriever;
 import es.clavei.coworkrag.adapters.store.JdbcChunkStore;
+import es.clavei.coworkrag.adapters.store.JdbcEvalRunStore;
+import es.clavei.coworkrag.application.EvalConfigPhoto;
+import es.clavei.coworkrag.application.EvalRunService;
 import es.clavei.coworkrag.application.IngestionService;
 import es.clavei.coworkrag.application.RagQueryService;
 import es.clavei.coworkrag.application.RagRuntimeSettings;
@@ -18,6 +21,7 @@ import es.clavei.coworkrag.domain.port.ChunkStore;
 import es.clavei.coworkrag.domain.port.Chunker;
 import es.clavei.coworkrag.domain.port.DocumentEmbedder;
 import es.clavei.coworkrag.domain.port.DocumentLoader;
+import es.clavei.coworkrag.domain.port.EvalRunStore;
 import es.clavei.coworkrag.domain.port.PrivacyGuard;
 import es.clavei.coworkrag.domain.port.PromptRepository;
 import es.clavei.coworkrag.rag.advisor.RagChatClients;
@@ -25,10 +29,13 @@ import es.clavei.coworkrag.rag.advisor.RagChatClients;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -188,5 +195,54 @@ public class RagConfiguration {
                 promptRepository,
                 properties.eval().judgePromptVersion(),
                 properties.eval().judgeModel());
+    }
+
+    @Bean
+    EvalRunStore evalRunStore(JdbcClient jdbc) {
+        return new JdbcEvalRunStore(jdbc);
+    }
+
+    @Bean(destroyMethod = "close")
+    ExecutorService evalExecutor() {
+        return Executors.newVirtualThreadPerTaskExecutor();
+    }
+
+    @Bean
+    EvalConfigPhoto evalConfigPhoto(Environment environment, RagProperties properties) {
+        return (promptVersion, retrievalMode, topK, similarityThreshold, judge) -> EvalSnapshots.take(
+                environment, properties, promptVersion, retrievalMode, topK, similarityThreshold, judge);
+    }
+
+    @Bean
+    EvalRunService evalRunService(
+            EvalRunStore evalRunStore,
+            RetrievalService retrievalService,
+            PrivacyGuard privacyGuard,
+            RagQueryService ragQueryService,
+            FaithfulnessJudge faithfulnessJudge,
+            EvalConfigPhoto evalConfigPhoto,
+            ExecutorService evalExecutor,
+            RagProperties properties) {
+        String mode = properties.retrieval().mode().name().toLowerCase(Locale.ROOT);
+        return new EvalRunService(
+                evalRunStore,
+                Path.of(properties.datasetsPath()),
+                retrievalService,
+                privacyGuard,
+                ragQueryService,
+                faithfulnessJudge,
+                evalConfigPhoto,
+                evalExecutor,
+                properties.eval().defaultRepeats(),
+                properties.eval().delayBetweenCalls(),
+                properties.generation().promptVersion(),
+                mode,
+                properties.retrieval().topK(),
+                properties.embedding().similarityThreshold());
+    }
+
+    @Bean
+    ApplicationRunner recoverEvalRuns(EvalRunService evalRunService) {
+        return args -> evalRunService.recoverInterrupted();
     }
 }

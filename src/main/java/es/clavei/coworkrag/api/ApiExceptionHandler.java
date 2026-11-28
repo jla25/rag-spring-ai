@@ -1,5 +1,7 @@
 package es.clavei.coworkrag.api;
 
+import es.clavei.coworkrag.domain.error.EvalConflictException;
+import es.clavei.coworkrag.domain.error.EvalNotFoundException;
 import es.clavei.coworkrag.domain.error.InvalidLlmOutputException;
 import es.clavei.coworkrag.domain.error.ProviderException;
 
@@ -21,6 +23,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ProviderException.class)
     ProblemDetail providerUnavailable(ProviderException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage());
+    }
+
+    @ExceptionHandler(EvalConflictException.class)
+    ProblemDetail evalConflict(EvalConflictException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(EvalNotFoundException.class)
+    ProblemDetail evalNotFound(EvalNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
     @ExceptionHandler(ResponseStatusException.class)
