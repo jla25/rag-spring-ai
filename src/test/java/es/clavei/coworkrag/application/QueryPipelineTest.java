@@ -1,5 +1,6 @@
 package es.clavei.coworkrag.application;
 
+import es.clavei.coworkrag.api.RagMetrics;
 import es.clavei.coworkrag.adapters.chunking.SectionChunker;
 import es.clavei.coworkrag.adapters.embedding.ProfileEmbedder;
 import es.clavei.coworkrag.adapters.fake.FakeChatModel;
@@ -23,6 +24,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 import javax.sql.DataSource;
+
+import io.micrometer.prometheusmetrics.PrometheusConfig;
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -56,6 +60,19 @@ class QueryPipelineTest {
             .withDatabaseName("rag")
             .withUsername("rag")
             .withPassword("rag");
+
+    @Test
+    void prometheusScrapeContainsRagAsk() {
+        PrometheusMeterRegistry registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+        RagMetrics metrics = new RagMetrics(registry);
+        metrics.ask(true, true);
+        metrics.ingestDocuments(1);
+        metrics.evalRun();
+        String scrape = registry.scrape();
+        assertThat(scrape).contains("rag_ask_total");
+        assertThat(scrape).contains("rag_ingest_documents_total");
+        assertThat(scrape).contains("rag_eval_runs_total");
+    }
 
     @Test
     void answerCitesOnlyRetrievedCurrentChunks() {

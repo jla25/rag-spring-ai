@@ -3,6 +3,7 @@ package es.clavei.coworkrag.api;
 import es.clavei.coworkrag.application.IngestionService;
 import es.clavei.coworkrag.domain.model.DocumentStatus;
 import es.clavei.coworkrag.domain.model.IndexedDocument;
+import es.clavei.coworkrag.domain.model.IngestionReport;
 
 import java.util.List;
 import java.util.Locale;
@@ -21,14 +22,18 @@ import org.springframework.web.server.ResponseStatusException;
 public class IngestionController {
 
     private final IngestionService ingestionService;
+    private final RagMetrics ragMetrics;
 
-    public IngestionController(IngestionService ingestionService) {
+    public IngestionController(IngestionService ingestionService, RagMetrics ragMetrics) {
         this.ingestionService = ingestionService;
+        this.ragMetrics = ragMetrics;
     }
 
     @PostMapping("/ingest")
     public IngestionReportJson ingest(@RequestParam(defaultValue = "false") boolean force) {
-        return IngestionReportJson.from(ingestionService.run(force));
+        IngestionReport report = ingestionService.run(force);
+        this.ragMetrics.ingestDocuments(report.created() + report.updated() + report.unchanged());
+        return IngestionReportJson.from(report);
     }
 
     @GetMapping("/documents")

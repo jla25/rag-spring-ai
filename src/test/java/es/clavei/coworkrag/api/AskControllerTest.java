@@ -1,5 +1,6 @@
 package es.clavei.coworkrag.api;
 
+import es.clavei.coworkrag.application.QueryTrace;
 import es.clavei.coworkrag.application.RagQueryService;
 import es.clavei.coworkrag.config.JacksonConfiguration;
 import es.clavei.coworkrag.domain.error.InvalidLlmOutputException;
@@ -22,14 +23,18 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = AskController.class)
-@Import({ApiExceptionHandler.class, JacksonConfiguration.class})
+@Import({ApiExceptionHandler.class, JacksonConfiguration.class, RequestIdFilter.class})
 @ActiveProfiles("fake")
 class AskControllerTest {
 
@@ -38,6 +43,9 @@ class AskControllerTest {
 
     @MockitoBean
     private RagQueryService ragQueryService;
+
+    @MockitoBean
+    private RagMetrics ragMetrics;
 
     @Test
     void askReturnsAnswerWithSources() throws Exception {
@@ -49,12 +57,17 @@ class AskControllerTest {
                 "02.md#1",
                 "12 días el primer año.",
                 DocumentStatus.CURRENT);
-        when(this.ragQueryService.ask(eq("  ¿Cuántos días de vacaciones tengo?  ")))
-                .thenReturn(new Answer("a".repeat(32), true, "12 días.", List.of(source), List.of()));
+        when(this.ragQueryService.askTraced(eq("  ¿Cuántos días de vacaciones tengo?  ")))
+                .thenReturn(new QueryTrace(
+                        new Answer("a".repeat(32), true, "12 días.", List.of(source), List.of()),
+                        List.of(),
+                        true));
         this.mockMvc.perform(post("/api/v1/ask")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Request-Id", "a".repeat(32))
                         .content("{\"question\":\"  ¿Cuántos días de vacaciones tengo?  \"}"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("X-Request-Id", "a".repeat(32)))
                 .andExpect(jsonPath("$.request_id").value("a".repeat(32)))
                 .andExpect(jsonPath("$.found").value(true))
                 .andExpect(jsonPath("$.answer").value("12 días."))
@@ -66,12 +79,16 @@ class AskControllerTest {
                 .andExpect(jsonPath("$.sources[0].chunk_id").value("02.md#1"))
                 .andExpect(jsonPath("$.sources[0].snippet").value("12 días el primer año."))
                 .andExpect(jsonPath("$.sources[0].status").value("current"));
+        verify(this.ragMetrics).ask(true, true);
     }
 
     @Test
     void askNotFoundIs200WithFoundFalse() throws Exception {
-        when(this.ragQueryService.ask(eq("¿Horario del comedor?")))
-                .thenReturn(new Answer("b".repeat(32), false, RagQueryService.NOT_FOUND_ANSWER, List.of(), List.of()));
+        when(this.ragQueryService.askTraced(eq("¿Horario del comedor?")))
+                .thenReturn(new QueryTrace(
+                        new Answer("b".repeat(32), false, RagQueryService.NOT_FOUND_ANSWER, List.of(), List.of()),
+                        List.of(),
+                        false));
         this.mockMvc.perform(post("/api/v1/ask")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"question\":\"¿Horario del comedor?\"}"))
@@ -79,11 +96,12 @@ class AskControllerTest {
                 .andExpect(jsonPath("$.found").value(false))
                 .andExpect(jsonPath("$.answer").value(RagQueryService.NOT_FOUND_ANSWER))
                 .andExpect(jsonPath("$.sources").isEmpty());
+        verify(this.ragMetrics).ask(false, false);
     }
 
     @Test
     void emptyBlankOrTooLongQuestionIs422() throws Exception {
-        when(this.ragQueryService.ask(any())).thenAnswer(invocation -> {
+        when(this.ragQueryService.askTraced(any())).thenAnswer(invocation -> {
             String question = invocation.getArgument(0);
             if (question != null && question.length() > 1000) {
                 throw new IllegalArgumentException("question must be at most 1000 characters");
@@ -101,11 +119,12 @@ class AskControllerTest {
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.detail").exists());
         }
+        verify(this.ragMetrics, never()).ask(anyBoolean(), anyBoolean());
     }
 
     @Test
     void llmTimeoutIs503() throws Exception {
-        when(this.ragQueryService.ask(eq("q"))).thenThrow(new ProviderException("Gemini LLM timed out"));
+        when(this.ragQueryService.askTraced(eq("q"))).thenThrow(new ProviderException("Gemini LLM timed out"));
         this.mockMvc.perform(post("/api/v1/ask").contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"q\"}"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.detail").value("Gemini LLM timed out"));
@@ -113,13 +132,16 @@ class AskControllerTest {
 
     @Test
     void askReportsRedactionsButNeverTheValues() throws Exception {
-        when(this.ragQueryService.ask(eq("Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?")))
-                .thenReturn(new Answer(
-                        "c".repeat(32),
-                        true,
-                        "Los días 15 y último de cada mes.",
+        when(this.ragQueryService.askTraced(eq("Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?")))
+                .thenReturn(new QueryTrace(
+                        new Answer(
+                                "c".repeat(32),
+                                true,
+                                "Los días 15 y último de cada mes.",
+                                List.of(),
+                                List.of("RFC")),
                         List.of(),
-                        List.of("RFC")));
+                        true));
         String body = this.mockMvc.perform(post("/api/v1/ask")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"question\":\"Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?\"}"))
@@ -133,7 +155,7 @@ class AskControllerTest {
 
     @Test
     void invalidLlmOutputIs502() throws Exception {
-        when(this.ragQueryService.ask(eq("q"))).thenThrow(new InvalidLlmOutputException("invalid twice"));
+        when(this.ragQueryService.askTraced(eq("q"))).thenThrow(new InvalidLlmOutputException("invalid twice"));
         this.mockMvc.perform(post("/api/v1/ask").contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"q\"}"))
                 .andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.detail").value("invalid twice"));

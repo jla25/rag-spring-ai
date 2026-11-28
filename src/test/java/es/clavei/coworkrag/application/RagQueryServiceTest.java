@@ -28,6 +28,7 @@ import ch.qos.logback.core.read.ListAppender;
 
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
@@ -195,7 +196,7 @@ class RagQueryServiceTest {
         service(CHUNKS, llm).ask("¿paternidad?");
         List<Map<String, Object>> logs = parseLogs(appender);
         assertThat(logs).extracting(log -> log.get("step"))
-                .containsExactly("privacy", "retrieve", "gate", "llm", "validate");
+                .containsExactly("privacy", "retrieve", "gate", "json", "llm", "validate");
         assertThat(logs).allMatch(log -> "req-1".equals(log.get("request_id")));
         assertThat(logs).allMatch(log -> log.get("duration_ms") instanceof Number);
         assertThat(logs.getFirst().get("redactions")).isEqualTo(List.of());
@@ -207,10 +208,25 @@ class RagQueryServiceTest {
         assertThat(((Number) chunk.get("fused_score")).doubleValue()).isEqualTo(0.7);
         assertThat(logs.get(2).get("passed")).isEqualTo(true);
         assertThat(((Number) logs.get(2).get("best_similarity")).doubleValue()).isEqualTo(0.7);
-        assertThat(logs.get(3).get("prompt_version")).isEqualTo("v2");
-        assertThat(logs.get(4).get("valid_citations")).isEqualTo(List.of("12.pdf#0"));
-        assertThat(logs.get(4).get("discarded_citations")).isEqualTo(List.of("99.md#0"));
-        assertThat(logs.get(4).get("found")).isEqualTo(true);
+        assertThat(logs.get(3).get("step")).isEqualTo("json");
+        assertThat(logs.get(4).get("prompt_version")).isEqualTo("v2");
+        assertThat(logs.get(5).get("valid_citations")).isEqualTo(List.of("12.pdf#0"));
+        assertThat(logs.get(5).get("discarded_citations")).isEqualTo(List.of("99.md#0"));
+        assertThat(logs.get(5).get("found")).isEqualTo(true);
+    }
+
+    @Test
+    void reusesRequestIdFromMdc() {
+        FakeChatModel llm = new FakeChatModel(List.of(Map.of(
+                "found", true, "answer", "x", "cited_chunk_ids", List.of("12.pdf#0"))));
+        MDC.put("request_id", "b".repeat(32));
+        try {
+            Answer answer = service(CHUNKS, llm).ask("¿paternidad?");
+            assertThat(answer.requestId()).isEqualTo("b".repeat(32));
+        }
+        finally {
+            MDC.remove("request_id");
+        }
     }
 
     @Test
@@ -283,7 +299,7 @@ class RagQueryServiceTest {
                 .ask("Mi RFC es GODE561231GR8");
         List<Map<String, Object>> logs = parseLogs(appender);
         assertThat(logs).extracting(log -> log.get("step"))
-                .containsExactly("privacy", "retrieve", "gate", "llm", "validate");
+                .containsExactly("privacy", "retrieve", "gate", "json", "llm", "validate");
         assertThat(logs.getFirst().get("question")).isEqualTo("Mi RFC es [RFC]");
         assertThat(logs.getFirst().get("redactions")).isEqualTo(List.of("RFC"));
         assertThat(((Number) logs.getFirst().get("question_chars")).intValue())

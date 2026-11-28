@@ -33,10 +33,13 @@ public class EvalController {
 
     private final EvalRunService evalRunService;
     private final CalibrationService calibrationService;
+    private final RagMetrics ragMetrics;
 
-    public EvalController(EvalRunService evalRunService, CalibrationService calibrationService) {
+    public EvalController(
+            EvalRunService evalRunService, CalibrationService calibrationService, RagMetrics ragMetrics) {
         this.evalRunService = evalRunService;
         this.calibrationService = calibrationService;
+        this.ragMetrics = ragMetrics;
     }
 
     @GetMapping("/eval/datasets")
@@ -48,6 +51,7 @@ public class EvalController {
     public ResponseEntity<AcceptedJson> start(@RequestBody EvalRunRequestJson request) {
         try {
             EvalRunService.Started started = this.evalRunService.start(toLaunch(request));
+            this.ragMetrics.evalRun();
             URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                     .path("/{id}")
                     .buildAndExpand(started.runId())

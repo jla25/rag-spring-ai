@@ -1,8 +1,11 @@
 package es.clavei.coworkrag.rag.advisor;
 
 import es.clavei.coworkrag.application.JsonTexts;
+import es.clavei.coworkrag.application.QueryContextKeys;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.springframework.ai.chat.client.ChatClientRequest;
@@ -31,20 +34,36 @@ public final class JsonFenceAdvisor implements CallAdvisor {
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
-        ChatClientResponse response = chain.nextCall(request);
-        ChatResponse chatResponse = response.chatResponse();
-        if (chatResponse == null
-                || chatResponse.getResult() == null
-                || chatResponse.getResult().getOutput() == null) {
-            return response;
+        String requestId = (String) request.context().get(QueryContextKeys.REQUEST_ID);
+        long start = System.nanoTime();
+        try {
+            ChatClientResponse response = chain.nextCall(request);
+            ChatResponse chatResponse = response.chatResponse();
+            if (chatResponse == null
+                    || chatResponse.getResult() == null
+                    || chatResponse.getResult().getOutput() == null) {
+                logJson(requestId, start, false);
+                return response;
+            }
+            String text = chatResponse.getResult().getOutput().getText();
+            String unwrapped = JsonTexts.unwrap(text);
+            boolean changed = !Objects.equals(text, unwrapped) && !unwrapped.isEmpty();
+            logJson(requestId, start, changed);
+            if (!changed) {
+                return response;
+            }
+            ChatResponse rewritten =
+                    new ChatResponse(List.of(new Generation(new AssistantMessage(unwrapped))));
+            return response.mutate().chatResponse(rewritten).build();
         }
-        String text = chatResponse.getResult().getOutput().getText();
-        String unwrapped = JsonTexts.unwrap(text);
-        if (Objects.equals(text, unwrapped) || unwrapped.isEmpty()) {
-            return response;
+        catch (RuntimeException exception) {
+            throw AdvisorStepLog.error(requestId, "json", Map.of(), start, exception);
         }
-        ChatResponse rewritten =
-                new ChatResponse(List.of(new Generation(new AssistantMessage(unwrapped))));
-        return response.mutate().chatResponse(rewritten).build();
+    }
+
+    private static void logJson(String requestId, long start, boolean unwrapped) {
+        Map<String, Object> fields = new LinkedHashMap<>();
+        fields.put("unwrapped", unwrapped);
+        AdvisorStepLog.info(requestId, "json", fields, start);
     }
 }

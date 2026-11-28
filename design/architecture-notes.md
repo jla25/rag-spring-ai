@@ -168,3 +168,7 @@ El esquema de Postgres de 3.4 se aplicó a mano, sin `flyway_schema_history`. `F
 
 S5: el chat de `anthropic` usa embeddings de Gemini (`google-genai` / `gemini-embedding-001` / 768). La ingesta no reescribe vectores. Umbral 0.58. Informe en `eval/results/anthropic-main.json` (`main`, `repeats=1`, sin criterio de aprobado). OpenAI y el perfil `local` (Ollama, S4) quedan cableados y fuera de esta PoC: un embedding distinto exigiría 67 vectores nuevos y calibrar.
 
+## 4.1 — Observabilidad
+
+`RequestIdFilter` pone `request_id` en el MDC y en `X-Request-Id` (32 hex; reutiliza la cabecera si es válida). `RagQueryService` usa el MDC en las peticiones HTTP y genera un id nuevo en la evaluación. Una pregunta que pasa el umbral deja seis pasos: `privacy`, `retrieve`, `gate`, `json` (`JsonFenceAdvisor`), `llm`, `validate`. Consola ECS. Prometheus en `/actuator/prometheus`. Métricas `rag.ask` (`found`, `gate`), `rag.ingest.documents`, `rag.eval.runs` desde `api.RagMetrics`, no desde `application`.
+

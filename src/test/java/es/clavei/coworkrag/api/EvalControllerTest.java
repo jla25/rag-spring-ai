@@ -20,6 +20,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -41,6 +43,9 @@ class EvalControllerTest {
     @MockitoBean
     private CalibrationService calibrationService;
 
+    @MockitoBean
+    private RagMetrics ragMetrics;
+
     @Test
     void startReturnsAcceptedAndLocation() throws Exception {
         UUID id = UUID.fromString("11111111-1111-1111-1111-111111111111");
@@ -53,6 +58,7 @@ class EvalControllerTest {
                 .andExpect(header().string("Location", containsString(id.toString())))
                 .andExpect(jsonPath("$.run_id").value(id.toString()))
                 .andExpect(jsonPath("$.status").value("queued"));
+        verify(this.ragMetrics).evalRun();
     }
 
     @Test
@@ -64,6 +70,7 @@ class EvalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"dataset\":\"main\",\"label\":\"demo\"}"))
                 .andExpect(status().isConflict());
+        verify(this.ragMetrics, never()).evalRun();
     }
 
     @Test
