@@ -11,6 +11,7 @@ import es.clavei.coworkrag.adapters.retrieval.HybridDocumentRetriever;
 import es.clavei.coworkrag.adapters.retrieval.VectorDocumentRetriever;
 import es.clavei.coworkrag.adapters.store.JdbcChunkStore;
 import es.clavei.coworkrag.adapters.store.JdbcEvalRunStore;
+import es.clavei.coworkrag.application.CalibrationService;
 import es.clavei.coworkrag.application.EvalConfigPhoto;
 import es.clavei.coworkrag.application.EvalRunService;
 import es.clavei.coworkrag.application.IngestionService;
@@ -234,6 +235,20 @@ public class RagConfiguration {
     }
 
     @Bean
+    CalibrationService calibrationService(
+            RetrievalService retrievalService,
+            EvalConfigPhoto evalConfigPhoto,
+            RagProperties properties) {
+        return new CalibrationService(
+                retrievalService,
+                Path.of(properties.datasetsPath()),
+                evalConfigPhoto,
+                properties.generation().promptVersion(),
+                properties.retrieval().topK(),
+                properties.embedding().similarityThreshold());
+    }
+
+    @Bean
     EvalRunService evalRunService(
             EvalRunStore evalRunStore,
             RetrievalService retrievalService,
@@ -264,7 +279,12 @@ public class RagConfiguration {
     @Bean
     ApplicationRunner migrateSchemaAndRecoverEvalRuns(DataSource dataSource, EvalRunService evalRunService) {
         return args -> {
-            Flyway.configure().dataSource(dataSource).load().migrate();
+            Flyway.configure()
+                    .dataSource(dataSource)
+                    .baselineOnMigrate(true)
+                    .baselineVersion("2")
+                    .load()
+                    .migrate();
             evalRunService.recoverInterrupted();
         };
     }

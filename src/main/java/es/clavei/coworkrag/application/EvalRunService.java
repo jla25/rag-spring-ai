@@ -6,6 +6,7 @@ import es.clavei.coworkrag.domain.model.EvalRunRecord;
 import es.clavei.coworkrag.domain.port.ChunkRetriever;
 import es.clavei.coworkrag.domain.port.EvalRunStore;
 import es.clavei.coworkrag.domain.port.PrivacyGuard;
+import es.clavei.coworkrag.evaluation.EvalCompare;
 import es.clavei.coworkrag.evaluation.EvalDatasets;
 import es.clavei.coworkrag.evaluation.EvalQuestion;
 import es.clavei.coworkrag.evaluation.EvalRunner;
@@ -83,7 +84,7 @@ public final class EvalRunService {
 
     public List<EvalDataset> datasets() {
         List<EvalDataset> datasets = new ArrayList<>();
-        for (String name : List.of("main", "lexical", "conditions")) {
+        for (String name : List.of("main", "lexical", "conditions", "offtopic")) {
             Path path = this.datasetsPath.resolve(name + ".json");
             if (!Files.isRegularFile(path)) {
                 continue;
@@ -152,6 +153,19 @@ public final class EvalRunService {
 
     public EvalRunRecord get(UUID id) {
         return require(id);
+    }
+
+    public Map<String, Object> compare(UUID a, UUID b) {
+        if (a == null || b == null) {
+            throw new IllegalArgumentException("compare requires a and b");
+        }
+        EvalRunRecord left = require(a);
+        EvalRunRecord right = require(b);
+        if (!"done".equals(left.status()) || left.report() == null
+                || !"done".equals(right.status()) || right.report() == null) {
+            throw new EvalConflictException("evaluation run has not finished");
+        }
+        return EvalCompare.diff(left.report(), right.report());
     }
 
     public Map<String, Object> report(UUID id) {

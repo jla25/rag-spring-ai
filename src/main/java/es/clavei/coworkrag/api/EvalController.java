@@ -1,5 +1,6 @@
 package es.clavei.coworkrag.api;
 
+import es.clavei.coworkrag.application.CalibrationService;
 import es.clavei.coworkrag.application.EvalDataset;
 import es.clavei.coworkrag.application.EvalLaunch;
 import es.clavei.coworkrag.application.EvalRunService;
@@ -31,9 +32,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class EvalController {
 
     private final EvalRunService evalRunService;
+    private final CalibrationService calibrationService;
 
-    public EvalController(EvalRunService evalRunService) {
+    public EvalController(EvalRunService evalRunService, CalibrationService calibrationService) {
         this.evalRunService = evalRunService;
+        this.calibrationService = calibrationService;
     }
 
     @GetMapping("/eval/datasets")
@@ -60,6 +63,29 @@ public class EvalController {
     public List<SummaryJson> list(@RequestParam(name = "limit", defaultValue = "20") int limit) {
         try {
             return this.evalRunService.list(limit).stream().map(SummaryJson::from).toList();
+        }
+        catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage());
+        }
+    }
+
+    @GetMapping("/eval/runs/compare")
+    public Map<String, Object> compare(@RequestParam UUID a, @RequestParam UUID b) {
+        try {
+            return this.evalRunService.compare(a, b);
+        }
+        catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage());
+        }
+    }
+
+    @PostMapping("/eval/calibration")
+    public Map<String, Object> calibrate(@RequestBody(required = false) CalibrationRequestJson request) {
+        try {
+            CalibrationRequestJson body = request == null
+                    ? new CalibrationRequestJson(null, null)
+                    : request;
+            return this.calibrationService.calibrate(body.datasets(), body.offTopic());
         }
         catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage());

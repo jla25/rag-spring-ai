@@ -91,7 +91,7 @@ class EvalRunPipelineTest {
                     0.0);
 
             List<String> names = service.datasets().stream().map(EvalDataset::name).toList();
-            assertThat(names).containsExactly("main", "lexical", "conditions");
+            assertThat(names).containsExactly("main", "lexical", "conditions", "offtopic");
             assertThat(service.datasets().get(0).questions()).hasSize(15);
             assertThatThrownBy(() -> service.start(launch("nope", "missing")))
                     .isInstanceOf(EvalNotFoundException.class);
