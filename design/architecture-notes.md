@@ -130,3 +130,7 @@ Mismos patrones, orden y Luhn que `nubetec-rag-qa` `regex_guard.py`. En Java, CU
 
 `PrivacyGuards.create(rag.privacy.enabled)` elige Regex o Noop. `PrivacyAdvisor` registra la pregunta solo si el filtro está activo, y ya enmascarada. `RetrievalService` también enmascara antes de embeber (`POST /debug/retrieve`). El corpus no se enmascara.
 
+## 3.1 — Métricas y EvalRunner
+
+`evaluation` carga `eval/datasets/*.json` (sin reescribirlos) y puntúa como `metrics.py` / `runner.py`: prefijos de documento, subcadenas planas, recuperación una vez con la pregunta ya enmascarada, N repeticiones de `askTraced`. Un `RagException` no detiene el conjunto. `summarize` usa los mismos denominadores que Python (un miss de recuperación entra en el MRR como 0; un error cuenta en el total y no en los aciertos de `found`/`content`). El juez y la API quedan para 3.2 y 3.3.
+
