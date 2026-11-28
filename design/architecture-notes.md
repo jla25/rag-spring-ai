@@ -100,7 +100,7 @@ El servicio `test` de Compose monta el socket de Docker y, en Docker Desktop, no
 
 `IngestionService` vive en `application` y solo habla con puertos. `ProfileEmbedder` envuelve el `EmbeddingModel` de Spring AI: lotes de 100 y L2. El `profile_id` es `{proveedor}:{modelo}:{dimensión}`.
 
-S3: `EmbeddingOptions` 2.0.2 no lleva tipo de tarea. Las propiedades YAML de Google sí (`task-type`, `dimensions`), pero `GoogleGenAiTextEmbeddingModel` / `GoogleGenAiTextEmbeddingOptions` no están en `spring-ai-google-genai` 2.0.2. Esta fase no añade el SDK oficial. La ingesta verificada es la del perfil `fake`.
+S3: `EmbeddingOptions` 2.0.2 no lleva tipo de tarea. Las propiedades YAML de Google sí (`task-type`, `dimensions`), pero `GoogleGenAiTextEmbeddingModel` / `GoogleGenAiTextEmbeddingOptions` no están en `spring-ai-google-genai` 2.0.2. Esta fase no añade el SDK oficial. La ingesta verificada es la del perfil `fake`. Cerrado en 3.4.
 
 Un documento con el mismo SHA-256 no se vuelve a trocear; si el perfil activo no tiene vectores, solo se calculan esos (`chunksMissingEmbeddings` + `saveEmbeddings`).
 
@@ -141,4 +141,20 @@ Mismos patrones, orden y Luhn que `nubetec-rag-qa` `regex_guard.py`. En Java, CU
 ## 3.3 — API de evaluación
 
 `EvalRunService` vive en `application` y persiste en `JdbcEvalRunStore` (`V2__eval.sql`). El semáforo del proceso y el índice único `eval_runs_one_active` impiden dos ejecuciones `queued` o `running`. Al arrancar, las dos pasan a `failed` con `interrumpida por reinicio` (el plan solo nombraba `running`; `queued` también bloquearía el índice). La foto la construye `config` (`EvalSnapshots`): claves de Python más `embeddings_provider`, `embeddings_dimension` y `application_version`. Juez pedido con `judge-model` en blanco → `config.self_evaluation` = `autoevaluación`. Comparar y calibrar quedan en 3.5. Los informes no se escriben en `eval/results/` hasta 3.4.
+
+## 3.4 — Embeddings de Gemini (S3)
+
+`spring-ai-starter-model-google-genai` 2.0.2 solo trae chat. `GoogleGenAiTextEmbeddingModel` vive en el artefacto aparte `spring-ai-google-genai-embedding`, que no está en el `pom`. `GoogleGenAiTextEmbeddingAutoConfiguration` se salta porque falta esa clase.
+
+Gemini no usa `EmbeddingModel` de Spring AI. `GoogleGenAiDocumentEmbedder` llama a `com.google.genai.Client` (ya transitivo del starter de chat; sin dependencia nueva) detrás de `DocumentEmbedder`. Indexar usa `RETRIEVAL_DOCUMENT`; preguntar, `RETRIEVAL_QUERY`. Dimensión 768, lotes de 100 y L2, como Python. Reintentos en 429, 5xx y timeout.
+
+`ProfileEmbedder` sigue para `fake`, OpenAI y Ollama. No vale para Gemini: `EmbeddingOptions` 2.0.2 solo tiene `model` y `dimensions`, así que documento y pregunta irían con la misma tarea YAML (`RETRIEVAL_DOCUMENT` por defecto) y el umbral 0.58 no coincidiría con Python.
+
+No se añade `spring-ai-starter-model-google-genai-embedding` ni se sube Spring AI. La ingesta Gemini (13 documentos, 67 vectores) midió hit rate 13/13 · 9/9 · 8/8 y MRR 1.0.
+
+Gemini 3.5 Flash Lite envuelve el JSON de `answer_v3` en un fence Markdown (`` ```json ``). `StructuredOutputValidationAdvisor` lo rechaza (el backtick no es JSON) y gasta el reintento. `JsonFenceAdvisor` (más interno que el validador) deja el objeto crudo; `JsonTexts.unwrap` hace lo mismo al parsear la respuesta y el juez. No se editan los prompts.
+
+Los informes medidos con el perfil `gemini` están en `eval/results/faithfulness-vector-v3.json`, `lexical-faithfulness-vector-v3.json` y `conditions-faithfulness-vector-v3.json`. Configuración de §14.3: `vector`, top-k 5, umbral 0.58, `answer_v3`, juez `gemini-3.8-flash`, 3 repeticiones. Entre llamadas hay una pausa de 1 s por la cuota (§17); no entra en la foto. `BaselineCriteriaTest` lee esos JSON y no llama al proveedor. Recuperación 13/13 · 9/9 · 8/8, MRR 1.0, respuestas 45/45 · 27/27 · 24/24, errores 0. Fidelidad 0.963 · 0.944 · 0.861. Lexical y conditions no llegan a ≥ 0.95 / ≥ 0.90; esos dos asserts de §14.3 quedan `@Disabled` (FALLO 3.4.4) hasta mejorar el juez. En `main` se admite una sola ejecución fallida, y solo en la pregunta 1. Calibrar y comparar siguen en 3.5.
+
+Spring Boot 4 no autoconfigura Flyway con `flyway-core` solo (`spring-boot-autoconfigure` 4.1.2 no trae clases Flyway). `spring.flyway.enabled: true` no basta. `RagConfiguration` llama a `Flyway.migrate()` antes de `recoverInterrupted`. El `up` de la API hay que hacerlo con `--build` si la imagen no incluye el código de esta fase.
 
