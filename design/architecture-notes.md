@@ -88,3 +88,11 @@ Paridad del `content` de los tres PDF del corpus: exacta. El sha256 es el de los
 
 `maxTokens` y `overlapTokens` entran por constructor. El bean y `RagProperties.chunking` se cablean en la fase 1.6.
 
+## 1.5 — Embeddings por perfil; JDBC propio
+
+`JdbcChunkStore` usa `JdbcClient` y Flyway `V1`, no `PgVectorStore` de Spring AI (D5). Los vectores viven en `chunk_embeddings` por `profile_id`. La columna es `vector` sin dimensión; el tamaño lo comprueba el código contra `embedding_profiles`. La búsqueda es coseno exacto, como en Python.
+
+Cliente Java: `com.pgvector:pgvector` 0.1.6. Testcontainers 2: artefacto `testcontainers-postgresql`, imagen `pgvector/pgvector:pg17`.
+
+El servicio `test` de Compose monta el socket de Docker y, en Docker Desktop, no puede abrir el puerto publicado de Ryuk en `172.17.0.1`. Por eso lleva `TESTCONTAINERS_RYUK_DISABLED=true` y `TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal`.
+
