@@ -158,3 +158,9 @@ Los informes medidos con el perfil `gemini` están en `eval/results/faithfulness
 
 Spring Boot 4 no autoconfigura Flyway con `flyway-core` solo (`spring-boot-autoconfigure` 4.1.2 no trae clases Flyway). `spring.flyway.enabled: true` no basta. `RagConfiguration` llama a `Flyway.migrate()` antes de `recoverInterrupted`. El `up` de la API hay que hacerlo con `--build` si la imagen no incluye el código de esta fase.
 
+## 3.5 — Calibración y comparación
+
+`POST /api/v1/eval/calibration` no llama al LLM: embebe cada pregunta y toma el mejor coseno. El umbral propuesto es el punto medio entre el máximo de las ajenas (`eval/datasets/offtopic.json`) y el mínimo de las respondibles. Las del dominio sin respuesta no deciden. Margen menor que 0,03 → `narrow_margin`. No se escribe en la configuración. Con Gemini el valor medido está en `eval/results/calibration-gemini.json` y cae en [0.552, 0.641]. `GET /api/v1/eval/runs/compare?a=&b=` resta el informe `b` menos `a`. Calibrar otros proveedores queda en 3.6.
+
+El esquema de Postgres de 3.4 se aplicó a mano, sin `flyway_schema_history`. `Flyway.migrate()` usa `baselineOnMigrate` y `baselineVersion` 2 para no reaplicar V1/V2 sobre esas tablas. Un volumen vacío sigue ejecutando las dos migraciones.
+

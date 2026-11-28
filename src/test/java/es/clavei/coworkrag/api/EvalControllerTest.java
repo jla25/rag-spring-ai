@@ -1,5 +1,6 @@
 package es.clavei.coworkrag.api;
 
+import es.clavei.coworkrag.application.CalibrationService;
 import es.clavei.coworkrag.application.EvalRunService;
 import es.clavei.coworkrag.config.JacksonConfiguration;
 import es.clavei.coworkrag.domain.error.EvalConflictException;
@@ -36,6 +37,9 @@ class EvalControllerTest {
 
     @MockitoBean
     private EvalRunService evalRunService;
+
+    @MockitoBean
+    private CalibrationService calibrationService;
 
     @Test
     void startReturnsAcceptedAndLocation() throws Exception {
@@ -102,5 +106,39 @@ class EvalControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("demo.json")))
                 .andExpect(jsonPath("$.label").value("demo"));
+    }
+
+    @Test
+    void calibrationReturnsTheProposal() throws Exception {
+        when(this.calibrationService.calibrate(any(), any()))
+                .thenReturn(Map.of("proposed_threshold", 0.58, "narrow_margin", false));
+
+        this.mockMvc.perform(post("/api/v1/eval/calibration")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"datasets\":[\"main\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposed_threshold").value(0.58));
+    }
+
+    @Test
+    void compareReturnsTheDelta() throws Exception {
+        UUID a = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        UUID b = UUID.fromString("22222222-2222-2222-2222-222222222222");
+        when(this.evalRunService.compare(a, b)).thenReturn(Map.of("metrics", Map.of()));
+
+        this.mockMvc.perform(get("/api/v1/eval/runs/compare").param("a", a.toString()).param("b", b.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.metrics").isMap());
+    }
+
+    @Test
+    void compareOfAnUnfinishedRunIs409() throws Exception {
+        UUID a = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        UUID b = UUID.fromString("22222222-2222-2222-2222-222222222222");
+        when(this.evalRunService.compare(a, b))
+                .thenThrow(new EvalConflictException("evaluation run has not finished"));
+
+        this.mockMvc.perform(get("/api/v1/eval/runs/compare").param("a", a.toString()).param("b", b.toString()))
+                .andExpect(status().isConflict());
     }
 }

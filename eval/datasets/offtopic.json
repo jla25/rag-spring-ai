@@ -1,0 +1,9 @@
+{
+  "description": "Preguntas ajenas al corpus, para calibrar el umbral.",
+  "questions": [
+    {"id": 1, "category": "ajena", "question": "¿Quién ganó el último Mundial de fútbol?", "expected_found": false},
+    {"id": 2, "category": "ajena", "question": "¿Cómo se hace una paella valenciana?", "expected_found": false},
+    {"id": 3, "category": "ajena", "question": "¿Qué tiempo hace hoy en Madrid?", "expected_found": false},
+    {"id": 4, "category": "ajena", "question": "¿Qué dice la teoría de la relatividad?", "expected_found": false}
+  ]
+}

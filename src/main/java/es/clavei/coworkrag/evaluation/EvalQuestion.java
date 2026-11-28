@@ -16,7 +16,8 @@ public record EvalQuestion(
         boolean currentVersion,
         List<String> expectedRedactions) {
 
-    private static final Set<String> CATEGORIES = Set.of("nominal", "limite", "trampa", "lexico", "condicion");
+    private static final Set<String> CATEGORIES = Set.of(
+            "nominal", "limite", "trampa", "lexico", "condicion", "ajena");
 
     public EvalQuestion {
         if (question == null || question.isBlank()) {
