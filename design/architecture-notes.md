@@ -164,3 +164,7 @@ Spring Boot 4 no autoconfigura Flyway con `flyway-core` solo (`spring-boot-autoc
 
 El esquema de Postgres de 3.4 se aplicó a mano, sin `flyway_schema_history`. `Flyway.migrate()` usa `baselineOnMigrate` y `baselineVersion` 2 para no reaplicar V1/V2 sobre esas tablas. Un volumen vacío sigue ejecutando las dos migraciones.
 
+## 3.6 — Otros proveedores
+
+S5: el chat de `anthropic` usa embeddings de Gemini (`google-genai` / `gemini-embedding-001` / 768). La ingesta no reescribe vectores. Umbral 0.58. Informe en `eval/results/anthropic-main.json` (`main`, `repeats=1`, sin criterio de aprobado). OpenAI y el perfil `local` (Ollama, S4) quedan cableados y fuera de esta PoC: un embedding distinto exigiría 67 vectores nuevos y calibrar.
+
