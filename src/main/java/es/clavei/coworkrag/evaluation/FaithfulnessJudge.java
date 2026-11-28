@@ -1,5 +1,6 @@
 package es.clavei.coworkrag.evaluation;
 
+import es.clavei.coworkrag.application.JsonTexts;
 import es.clavei.coworkrag.application.Prompting;
 import es.clavei.coworkrag.domain.error.InvalidLlmOutputException;
 import es.clavei.coworkrag.domain.error.RagException;
@@ -107,7 +108,7 @@ public final class FaithfulnessJudge implements Evaluator {
 
     private static JudgeOutput parse(String text) {
         try {
-            JsonNode node = JSON.readTree(text);
+            JsonNode node = JSON.readTree(JsonTexts.unwrap(text));
             if (node == null || !node.isObject()) {
                 throw new InvalidLlmOutputException("invalid LLM output");
             }
