@@ -172,3 +172,7 @@ S5: el chat de `anthropic` usa embeddings de Gemini (`google-genai` / `gemini-em
 
 `RequestIdFilter` pone `request_id` en el MDC y en `X-Request-Id` (32 hex; reutiliza la cabecera si es válida). `RagQueryService` usa el MDC en las peticiones HTTP y genera un id nuevo en la evaluación. Una pregunta que pasa el umbral deja seis pasos: `privacy`, `retrieve`, `gate`, `json` (`JsonFenceAdvisor`), `llm`, `validate`. Consola ECS. Prometheus en `/actuator/prometheus`. Métricas `rag.ask` (`found`, `gate`), `rag.ingest.documents`, `rag.eval.runs` desde `api.RagMetrics`, no desde `application`.
 
+## 4.2 — Servidor
+
+S6: no hay registro remoto; la imagen se etiqueta en local `cowork-rag-poc:0.1.0-SNAPSHOT` y `:latest`. `compose.server.yaml` no construye: usa esa imagen. Volumen `pgdata_server`, Postgres sin puertos. S7: `X-API-Key` basta; vacía solo en desarrollo. Compose de servidor exige `API_KEY`. El filtro cubre `/api/**`; health y Swagger no.
+
