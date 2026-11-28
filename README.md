@@ -1,8 +1,28 @@
 # cowork-rag-poc
 
-PoC de RAG y evaluación sobre la documentación interna de Nubetec, orquestada con Spring AI. El contrato está en [`design/PLAN.md`](design/PLAN.md).
+PoC de RAG y evaluación sobre la documentación interna de Nubetec, orquestada con Spring AI. El contrato está en [`design/PLAN.md`](design/PLAN.md). La arquitectura medida está en [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 Artifact Maven: `cowork-rag-poc`. Paquete Java: `es.clavei.coworkrag`. Versión de la imagen: `0.1.0-SNAPSHOT`.
+
+## Resultados medidos
+
+Cifras leídas de `eval/results/`. No se han vuelto a evaluar en esta fase.
+
+Perfil **Gemini** (`gemini-3.5-flash-lite`, embeddings `gemini-embedding-001` 768, umbral 0.58, `answer_v3`, juez `gemini-3.8-flash`, 3 repeticiones):
+
+| Conjunto | Hit@5 | MRR | Respuestas | Fidelidad | Informe |
+|---|---|---|---|---|---|
+| `main` | 13/13 | 1.0 | 45/45 | **0.963** | [`faithfulness-vector-v3.json`](eval/results/faithfulness-vector-v3.json) |
+| `lexical` | 9/9 | 1.0 | 27/27 | **0.944** | [`lexical-faithfulness-vector-v3.json`](eval/results/lexical-faithfulness-vector-v3.json) |
+| `conditions` | 8/8 | 1.0 | 24/24 | **0.861** | [`conditions-faithfulness-vector-v3.json`](eval/results/conditions-faithfulness-vector-v3.json) |
+
+En `main` además: abstención 6/6, versión vigente 9/9, privacidad 3/3, errores 0 ([informe](eval/results/faithfulness-vector-v3.json)).
+
+Línea base Python (`eval/baseline-python/`, no es un informe de esta PoC): fidelidad 0.967 · 0.975 · 0.934. Java iguala recuperación y respuestas; lexical y conditions no llegan a ≥ 0.95 / ≥ 0.90 (FALLO 3.4.4, juez).
+
+Umbral calibrado con Gemini: **0.586** (margen 0.107) en [`calibration-gemini.json`](eval/results/calibration-gemini.json). El valor configurado sigue en 0.58.
+
+Chat **Anthropic** (`claude-haiku-5-5`, juez `claude-sonnet-5-5`) sobre los embeddings de Gemini, `repeats=1`: 15/15, hit 13/13, MRR 1.0, fidelidad **0.969** ([`anthropic-main.json`](eval/results/anthropic-main.json)). OpenAI y Ollama no tienen informe.
 
 ## Requisitos
 
