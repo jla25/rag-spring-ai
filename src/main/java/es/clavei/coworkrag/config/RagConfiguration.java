@@ -1,6 +1,7 @@
 package es.clavei.coworkrag.config;
 
 import es.clavei.coworkrag.adapters.chunking.SectionChunker;
+import es.clavei.coworkrag.adapters.embedding.GoogleGenAiDocumentEmbedder;
 import es.clavei.coworkrag.adapters.embedding.ProfileEmbedder;
 import es.clavei.coworkrag.adapters.loaders.MarkdownLoader;
 import es.clavei.coworkrag.adapters.loaders.PdfLoader;
@@ -35,6 +36,10 @@ import java.util.concurrent.Executors;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.ObjectProvider;
+import javax.sql.DataSource;
+
+import org.flywaydb.core.Flyway;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -96,8 +101,23 @@ public class RagConfiguration {
     }
 
     @Bean
-    ProfileEmbedder profileEmbedder(EmbeddingModel embeddingModel, RagProperties properties) {
-        return new ProfileEmbedder(embeddingModel, properties.embedding().dimension());
+    DocumentEmbedder documentEmbedder(
+            ObjectProvider<EmbeddingModel> embeddingModel,
+            Environment environment,
+            RagProperties properties) {
+        int dimension = properties.embedding().dimension();
+        if ("google-genai".equals(environment.getProperty("spring.ai.model.embedding.text"))) {
+            String model = environment.getProperty(
+                    "spring.ai.google.genai.embedding.text.model", "gemini-embedding-001");
+            int attempts = environment.getProperty("spring.ai.retry.max-attempts", Integer.class, 3);
+            return new GoogleGenAiDocumentEmbedder(
+                    environment.getProperty("spring.ai.google.genai.api-key"),
+                    model,
+                    dimension,
+                    properties.generation().timeout(),
+                    Math.max(0, attempts - 1));
+        }
+        return new ProfileEmbedder(embeddingModel.getObject(), dimension);
     }
 
     @Bean
@@ -242,7 +262,10 @@ public class RagConfiguration {
     }
 
     @Bean
-    ApplicationRunner recoverEvalRuns(EvalRunService evalRunService) {
-        return args -> evalRunService.recoverInterrupted();
+    ApplicationRunner migrateSchemaAndRecoverEvalRuns(DataSource dataSource, EvalRunService evalRunService) {
+        return args -> {
+            Flyway.configure().dataSource(dataSource).load().migrate();
+            evalRunService.recoverInterrupted();
+        };
     }
 }
