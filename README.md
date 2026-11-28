@@ -22,7 +22,15 @@ Línea base Python (`eval/baseline-python/`, no es un informe de esta PoC): fide
 
 Umbral calibrado con Gemini: **0.586** (margen 0.107) en [`calibration-gemini.json`](eval/results/calibration-gemini.json). El valor configurado sigue en 0.58.
 
-Chat **Anthropic** (`claude-haiku-5-5`, juez `claude-sonnet-5-5`) sobre los embeddings de Gemini, `repeats=1`: 15/15, hit 13/13, MRR 1.0, fidelidad **0.969** ([`anthropic-main.json`](eval/results/anthropic-main.json)). OpenAI y Ollama no tienen informe.
+Chat **Anthropic** (`claude-haiku-5-5`, juez `claude-sonnet-5-5`) sobre los embeddings de Gemini, `repeats=1`:
+
+| Conjunto | Hit@5 | MRR | Respuestas | Fidelidad | Informe |
+|---|---|---|---|---|---|
+| `main` | 13/13 | 1.0 | 15/15 | **0.969** | [`anthropic-main.json`](eval/results/anthropic-main.json) |
+| `lexical` | 9/9 | 1.0 | 9/9 | **1.0** | [`anthropic-lexical.json`](eval/results/anthropic-lexical.json) |
+| `conditions` | 8/8 | 1.0 | 8/8 | **0.844** | [`anthropic-conditions.json`](eval/results/anthropic-conditions.json) |
+
+OpenAI y Ollama no tienen informe.
 
 ## Requisitos
 
