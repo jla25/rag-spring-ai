@@ -34,10 +34,9 @@ public final class EvalDatasets {
     private EvalDatasets() {
     }
 
-    public static List<EvalQuestion> loadQuestions(Path path) {
-        Map<String, Object> file;
+    public static Map<String, Object> read(Path path) {
         try {
-            file = JSON.readValue(Files.readAllBytes(path), new TypeReference<Map<String, Object>>() {
+            return JSON.readValue(Files.readAllBytes(path), new TypeReference<Map<String, Object>>() {
             });
         }
         catch (IOException exception) {
@@ -46,6 +45,10 @@ public final class EvalDatasets {
         catch (JacksonException exception) {
             throw new IllegalArgumentException("invalid evaluation dataset: " + path, exception);
         }
+    }
+
+    public static List<EvalQuestion> loadQuestions(Path path) {
+        Map<String, Object> file = read(path);
         Object rawQuestions = file.get("questions");
         if (!(rawQuestions instanceof List<?> items)) {
             throw new IllegalArgumentException("evaluation dataset has no questions: " + path);

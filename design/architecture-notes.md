@@ -138,3 +138,7 @@ Mismos patrones, orden y Luhn que `nubetec-rag-qa` `regex_guard.py`. En Java, CU
 
 `FaithfulnessJudge` está en `evaluation` e implementa `Evaluator`. El `ChatClient` del juez no lleva los advisors de la consulta. La puntuación es `respaldadas / total` en código (`EvalRunner.round`). En Spring AI 2.0.2, `ChatClientRequestSpec.options` recibe el `ChatOptions.Builder` (`ChatOptions.builder().model(...)`), no el objeto ya construido. Solo se pone si `rag.eval.judge-model` no está en blanco; si lo está, se usa el modelo de chat y `selfEvaluation()` es verdadero. El texto «autoevaluación» del informe es de la fase 3.3. No se usa `FactCheckingEvaluator`. La pregunta 4 con Gemini y `answer_v2` no corre en `docker compose run --rm test` (perfil `fake`).
 
+## 3.3 — API de evaluación
+
+`EvalRunService` vive en `application` y persiste en `JdbcEvalRunStore` (`V2__eval.sql`). El semáforo del proceso y el índice único `eval_runs_one_active` impiden dos ejecuciones `queued` o `running`. Al arrancar, las dos pasan a `failed` con `interrumpida por reinicio` (el plan solo nombraba `running`; `queued` también bloquearía el índice). La foto la construye `config` (`EvalSnapshots`): claves de Python más `embeddings_provider`, `embeddings_dimension` y `application_version`. Juez pedido con `judge-model` en blanco → `config.self_evaluation` = `autoevaluación`. Comparar y calibrar quedan en 3.5. Los informes no se escriben en `eval/results/` hasta 3.4.
+
